@@ -1,4 +1,4 @@
-import { isSameWeek, endOfWeek, differenceInCalendarDays } from 'date-fns';
+import { isSameWeek, startOfWeek, endOfWeek, differenceInCalendarDays, format } from 'date-fns';
 import type { Post, Presentation, Member } from '../types';
 
 // 멤버 1인당 매주 해야 하는 업로드 개수
@@ -16,6 +16,8 @@ export interface WeeklyTaskProgress {
   remaining: number;
   /** 이번 주 마감(일요일)까지 남은 일수. 0 = 오늘 마감 */
   daysLeft: number;
+  /** 이번 주 월요일 날짜 (yyyy-MM-dd). 주 단위 기록용 */
+  weekKey: string;
 }
 
 export function getWeeklyTaskProgress(
@@ -62,5 +64,6 @@ export function getWeeklyTaskProgress(
     },
     remaining,
     daysLeft: differenceInCalendarDays(endOfWeek(now, WEEK_OPTS), now),
+    weekKey: format(startOfWeek(now, WEEK_OPTS), 'yyyy-MM-dd'),
   };
 }

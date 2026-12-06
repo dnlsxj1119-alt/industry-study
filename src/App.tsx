@@ -12,6 +12,7 @@ import { getWeeklyTaskProgress } from './lib/weeklyTasks';
 import { MEMBERS } from './constants/members';
 import { TabId } from './components/Sidebar';
 import { NotificationBell } from './components/NotificationBell';
+import { WeeklyCelebration } from './components/Widgets/WeeklyCelebration';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -318,6 +319,8 @@ function App() {
       </div>
 
       {renderCurrentPage()}
+
+      <WeeklyCelebration member={currentMember} progress={weeklyProgress} />
 
       {/* Modals */}
       {selectedPost && (

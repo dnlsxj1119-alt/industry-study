@@ -30,7 +30,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
       <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 mb-8">
         <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
         <p className="text-sm font-bold text-emerald-800">
-          이번 주 할 일을 모두 끝냈어요!
+          🎉 축하합니다! 이번 주 할 일을 모두 끝냈어요.
           <span className="block sm:inline sm:ml-2 font-medium text-emerald-700">
             기사 {articles.done}/{articles.target} · 발표자료 {presentations.done}/{presentations.target}
             {!noArticlesToComment && ` · 댓글 ${comments.done}/${comments.target}`}
