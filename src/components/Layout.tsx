@@ -9,9 +9,11 @@ interface LayoutProps {
   onChangeMember: () => void;
   currentTab: TabId;
   onChangeTab: (tab: TabId) => void;
+  /** 이번 주 아직 안 한 업로드 개수 (홈 메뉴 뱃지) */
+  todoRemaining?: number;
 }
 
-export function Layout({ children, currentMember, onChangeMember, currentTab, onChangeTab }: LayoutProps) {
+export function Layout({ children, currentMember, onChangeMember, currentTab, onChangeTab, todoRemaining = 0 }: LayoutProps) {
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-900 font-sans selection:bg-primary-100 selection:text-primary-900">
       <Sidebar 
@@ -19,6 +21,7 @@ export function Layout({ children, currentMember, onChangeMember, currentTab, on
         onChangeMember={onChangeMember} 
         currentTab={currentTab}
         onChangeTab={onChangeTab}
+        todoRemaining={todoRemaining}
       />
       
       <main className="flex-1 flex flex-col md:flex-row pb-20 md:pb-0 overflow-hidden">
@@ -33,6 +36,7 @@ export function Layout({ children, currentMember, onChangeMember, currentTab, on
         currentTab={currentTab}
         onChangeTab={onChangeTab}
         currentMember={currentMember}
+        todoRemaining={todoRemaining}
       />
     </div>
   );

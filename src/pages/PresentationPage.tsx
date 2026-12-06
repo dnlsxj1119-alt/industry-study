@@ -14,9 +14,12 @@ const FOUR_COLUMN_START_DATE = '2026.09.19';
 
 interface PresentationPageProps {
   currentMember: Member;
+  /** 홈의 '이번 주 할 일'에서 넘어오면 작성 창을 바로 연다 */
+  autoOpenForm?: boolean;
+  onAutoOpenHandled?: () => void;
 }
 
-export function PresentationPage({ currentMember }: PresentationPageProps) {
+export function PresentationPage({ currentMember, autoOpenForm, onAutoOpenHandled }: PresentationPageProps) {
   const [presentations, setPresentations] = useState<Presentation[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -44,6 +47,9 @@ export function PresentationPage({ currentMember }: PresentationPageProps) {
     setPresentations(data);
   };
 
+  // 목록이 바뀌었음을 앱에 알려 '이번 주 할 일'을 갱신한다
+  const notifyChanged = () => window.dispatchEvent(new Event('presentations_changed'));
+
   const openNewModal = () => {
     setEditingId(null);
     setTitle('');
@@ -54,6 +60,13 @@ export function PresentationPage({ currentMember }: PresentationPageProps) {
     setFilesToUpload([]);
     setIsModalOpen(true);
   };
+
+  useEffect(() => {
+    if (autoOpenForm) {
+      openNewModal();
+      onAutoOpenHandled?.();
+    }
+  }, [autoOpenForm]);
 
   const openEditModal = (p: Presentation) => {
     setEditingId(p.id);
@@ -71,6 +84,7 @@ export function PresentationPage({ currentMember }: PresentationPageProps) {
     try {
       await api.deletePresentation(id);
       loadPresentations();
+      notifyChanged();
     } catch (err) {
       console.error(err);
       alert('삭제 중 오류가 발생했습니다.');
@@ -121,6 +135,7 @@ export function PresentationPage({ currentMember }: PresentationPageProps) {
       }
       setIsModalOpen(false);
       loadPresentations();
+      notifyChanged();
     } catch (err) {
       console.error(err);
       alert('저장 중 오류가 발생했습니다.');

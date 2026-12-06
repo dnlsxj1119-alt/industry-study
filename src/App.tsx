@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { MemberSelect } from './components/MemberSelect';
 import { Layout } from './components/Layout';
 import { PostModal } from './components/Board/PostModal';
@@ -7,7 +7,8 @@ import { BookModal } from './components/Book/BookModal';
 import { BookFormModal } from './components/Book/BookFormModal';
 import { Plus } from 'lucide-react';
 import { api, isSupabaseConfigured } from './lib/supabase';
-import { Post, Category, Member, AppUpdate, Book, Notification } from './types';
+import { Post, Category, Member, AppUpdate, Book, Notification, Presentation } from './types';
+import { getWeeklyTaskProgress } from './lib/weeklyTasks';
 import { MEMBERS } from './constants/members';
 import { TabId } from './components/Sidebar';
 import { NotificationBell } from './components/NotificationBell';
@@ -44,6 +45,8 @@ function App() {
   const [bookmarkedPostIds, setBookmarkedPostIds] = useState<Set<string>>(new Set());
   const [categories, setCategories] = useState<string[]>(['반도체', 'AI', '자동차', '배터리', '전력/에너지', '경제/시장']);
   const [isLoading, setIsLoading] = useState(false);
+  const [presentations, setPresentations] = useState<Presentation[]>([]);
+  const [openPresentationForm, setOpenPresentationForm] = useState(false);
   const [activeTagFilter, setActiveTagFilter] = useState<string | null>(null);
 
   // Check localStorage for saved member on initial load
@@ -67,6 +70,8 @@ function App() {
 
       const fetchedBooks = await api.getBooks();
       setBooks(fetchedBooks);
+
+      setPresentations(await api.getPresentations());
 
       // Load comment counts and commented members
       const counts: Record<string, number> = {};
@@ -111,6 +116,18 @@ function App() {
       loadData();
     }
   }, [currentMember]);
+
+  // 발표자료 탭에서 올리거나 지울 때 이번 주 할 일을 다시 계산한다
+  useEffect(() => {
+    const refresh = async () => setPresentations(await api.getPresentations());
+    window.addEventListener('presentations_changed', refresh);
+    return () => window.removeEventListener('presentations_changed', refresh);
+  }, []);
+
+  const weeklyProgress = useMemo(
+    () => (currentMember ? getWeeklyTaskProgress(currentMember, posts, presentations, commentedMembers) : undefined),
+    [currentMember, posts, presentations, commentedMembers]
+  );
 
   const handleTagClick = (tag: string) => {
     setActiveTagFilter(tag);
@@ -173,7 +190,17 @@ function App() {
 
     switch (currentTab) {
       case '홈':
-        return <HomePage {...commonProps} onGoToUpdates={() => setCurrentTab('업데이트')} onTagClick={handleTagClick} />;
+        return (
+          <HomePage
+            {...commonProps}
+            onGoToUpdates={() => setCurrentTab('업데이트')}
+            onTagClick={handleTagClick}
+            weeklyProgress={weeklyProgress}
+            onAddArticle={() => { setEditingPost(undefined); setIsFormOpen(true); }}
+            onAddPresentation={() => { setOpenPresentationForm(true); setCurrentTab('발표자료'); }}
+            onOpenPost={setSelectedPost}
+          />
+        );
       case '보드':
         return (
           <BoardPage
@@ -212,7 +239,13 @@ function App() {
       case '북마크':
         return <BookmarkPage {...commonProps} />;
       case '발표자료':
-        return <PresentationPage currentMember={currentMember} />;
+        return (
+          <PresentationPage
+            currentMember={currentMember}
+            autoOpenForm={openPresentationForm}
+            onAutoOpenHandled={() => setOpenPresentationForm(false)}
+          />
+        );
       case '지도':
         return <MapPage posts={posts} onPostClick={setSelectedPost} onGoToPresentations={() => setCurrentTab('발표자료')} />;
       case '업데이트':
@@ -260,6 +293,7 @@ function App() {
       }}
       currentTab={currentTab}
       onChangeTab={setCurrentTab}
+      todoRemaining={weeklyProgress?.remaining ?? 0}
     >
       {/* Header Actions */}
       <div className="flex justify-end items-center space-x-3 mb-6 sticky top-0 z-10 pointer-events-none">

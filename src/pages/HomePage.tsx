@@ -3,6 +3,8 @@ import { Post, Book, Member } from '../types';
 import { PostCard } from '../components/Board/PostCard';
 import { InsightTags } from '../components/Widgets/InsightTags';
 import { WeeklyStatus } from '../components/Widgets/WeeklyStatus';
+import { WeeklyTodo } from '../components/Widgets/WeeklyTodo';
+import type { WeeklyTaskProgress } from '../lib/weeklyTasks';
 import { Home } from 'lucide-react';
 
 interface HomePageProps {
@@ -16,9 +18,13 @@ interface HomePageProps {
   onEdit: (post: Post) => void;
   onGoToUpdates: () => void;
   onTagClick?: (tag: string) => void;
+  weeklyProgress?: WeeklyTaskProgress;
+  onAddArticle?: () => void;
+  onAddPresentation?: () => void;
+  onOpenPost?: (post: Post) => void;
 }
 
-export function HomePage({ posts, books = [], currentMember, commentCounts, bookmarkedPostIds, onToggleBookmark, onPostClick, onEdit, onGoToUpdates, onTagClick }: HomePageProps) {
+export function HomePage({ posts, books = [], currentMember, commentCounts, bookmarkedPostIds, onToggleBookmark, onPostClick, onEdit, onGoToUpdates, onTagClick, weeklyProgress, onAddArticle, onAddPresentation, onOpenPost }: HomePageProps) {
   const recentPosts = posts.slice(0, 4);
 
   return (
@@ -33,6 +39,15 @@ export function HomePage({ posts, books = [], currentMember, commentCounts, book
             <p className="text-sm text-gray-500 mt-1">최근 활동과 주요 인사이트를 한눈에 확인하세요.</p>
           </div>
         </div>
+
+        {weeklyProgress && (
+          <WeeklyTodo
+            progress={weeklyProgress}
+            onAddArticle={() => onAddArticle?.()}
+            onAddPresentation={() => onAddPresentation?.()}
+            onOpenPost={(post) => (onOpenPost ?? onPostClick)(post)}
+          />
+        )}
 
         <h3 className="text-lg font-bold text-gray-900 mb-4">최근 공유된 기사</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">

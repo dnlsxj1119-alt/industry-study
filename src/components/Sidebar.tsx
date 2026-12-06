@@ -12,9 +12,10 @@ interface SidebarProps {
   onChangeMember: () => void;
   currentTab: TabId;
   onChangeTab: (tab: TabId) => void;
+  todoRemaining?: number;
 }
 
-export function Sidebar({ currentMember, onChangeMember, currentTab, onChangeTab }: SidebarProps) {
+export function Sidebar({ currentMember, onChangeMember, currentTab, onChangeTab, todoRemaining = 0 }: SidebarProps) {
   type MenuItem = { icon: React.ComponentType<{ className?: string }>, label: TabId };
 
   // Main content tabs
@@ -69,13 +70,15 @@ export function Sidebar({ currentMember, onChangeMember, currentTab, onChangeTab
     return () => window.removeEventListener('updates_seen', handleUpdatesSeen);
   }, [currentMember]);
 
-  const renderMenuItem = (item: MenuItem) => (
+  const renderMenuItem = (item: MenuItem) => {
+    const badge = item.label === '홈' && todoRemaining > 0 ? todoRemaining : 0;
+    return (
     <button
       key={item.label}
       onClick={() => onChangeTab(item.label)}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? (badge ? `${item.label} · 이번 주 할 일 ${badge}개 남음` : item.label) : undefined}
       className={cn(
-        "flex items-center w-full px-4 py-3 rounded-xl transition-all duration-200 text-sm font-medium",
+        "relative flex items-center w-full px-4 py-3 rounded-xl transition-all duration-200 text-sm font-medium",
         collapsed && "justify-center px-0",
         currentTab === item.label
           ? "bg-primary-50 text-primary-600"
@@ -84,8 +87,20 @@ export function Sidebar({ currentMember, onChangeMember, currentTab, onChangeTab
     >
       <item.icon className={cn("w-5 h-5 shrink-0", !collapsed && "mr-3", currentTab === item.label ? "text-primary-600" : "text-gray-400")} />
       {!collapsed && item.label}
+      {!collapsed && badge > 0 && (
+        <span
+          className="ml-auto min-w-5 h-5 px-1.5 flex items-center justify-center text-[11px] font-bold text-white bg-red-500 rounded-full"
+          title={`이번 주 할 일 ${badge}개 남음`}
+        >
+          {badge}
+        </span>
+      )}
+      {collapsed && badge > 0 && (
+        <span className="absolute top-1 right-3 w-2 h-2 bg-red-500 rounded-full" />
+      )}
     </button>
-  );
+    );
+  };
 
   return (
     <aside
