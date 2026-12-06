@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Circle, ChevronRight, ListTodo, MessageCircle } from 'lucide-react';
 import { cn, getMemberTextClass } from '../../lib/utils';
-import type { WeeklyTaskProgress } from '../../lib/weeklyTasks';
+import { DEADLINE_TIME_ZONE, type WeeklyTaskProgress } from '../../lib/weeklyTasks';
 import type { Post } from '../../types';
 
 interface WeeklyTodoProps {
@@ -12,10 +12,30 @@ interface WeeklyTodoProps {
 }
 
 export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPost }: WeeklyTodoProps) {
-  const { articles, presentations, comments, remaining, daysLeft } = progress;
+  const { articles, presentations, comments, remaining, daysLeft, deadline } = progress;
   const allDone = remaining === 0;
 
-  const deadlineLabel = daysLeft === 0 ? '오늘 마감' : `일요일 마감 · D-${daysLeft}`;
+  const deadlineLabel =
+    daysLeft === 0 ? '오늘 밤 마감 (독일 23:59)' : `토요일 마감 (독일 23:59) · D-${daysLeft}`;
+  // 독일이 아닌 곳에서 보면 내 시간으로 언제까지인지도 알려준다
+  const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const localDeadline =
+    localTimeZone !== DEADLINE_TIME_ZONE
+      ? (() => {
+          const parts = Object.fromEntries(
+            new Intl.DateTimeFormat('ko-KR', {
+              month: 'numeric',
+              day: 'numeric',
+              weekday: 'short',
+              hour: 'numeric',
+              minute: '2-digit',
+            })
+              .formatToParts(deadline)
+              .map(p => [p.type, p.value])
+          );
+          return `${parts.month}/${parts.day}(${parts.weekday}) ${parts.dayPeriod} ${parts.hour}:${parts.minute}`;
+        })()
+      : null;
   const isUrgent = !allDone && daysLeft <= 1;
   const noArticlesToComment = comments.target === 0;
   const commentsDone = !noArticlesToComment && comments.pending.length === 0;
@@ -59,6 +79,9 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
           {deadlineLabel}
         </span>
       </div>
+      {localDeadline && (
+        <p className="-mt-2 mb-3 text-right text-[11px] text-gray-400">내 시간으로는 {localDeadline}까지</p>
+      )}
 
       <ul className="space-y-2">
         {items.map(item => {
@@ -97,7 +120,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
           )}
         >
           <div className="flex items-center justify-between">
-            <TaskLabel label="이번 주 기사에 댓글 달기" done={commentsDone} />
+            <TaskLabel label="지난주 기사에 댓글 달기" done={commentsDone} />
             <span
               className={cn(
                 'text-sm font-bold whitespace-nowrap',

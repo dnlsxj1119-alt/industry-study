@@ -4,6 +4,7 @@ import { X, Plus, CalendarIcon } from 'lucide-react';
 import { RichTextEditor } from '../RichTextEditor';
 import { api } from '../../lib/supabase';
 import { cn } from '../../lib/utils';
+import { toBerlinDay } from '../../lib/weeklyTasks';
 
 interface PostFormModalProps {
   currentMember: Member;
@@ -25,7 +26,7 @@ export function PostFormModal({ currentMember, editPost, defaultStudyDate, categ
   const [content, setContent] = useState(editPost?.content || '');
   const [category, setCategory] = useState<string>(editPost?.category || '반도체');
   const [tagsInput, setTagsInput] = useState(editPost?.tags.join(', ') || '');
-  const [studyDate, setStudyDate] = useState(editPost?.study_date || defaultStudyDate || new Date().toISOString().split('T')[0]);
+  const [studyDate, setStudyDate] = useState(editPost?.study_date || defaultStudyDate || toBerlinDay(new Date())); // 마감 기준(독일)과 같은 날짜
   const [contributionPoint, setContributionPoint] = useState<number>(editPost?.contribution_point || 1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newCategory, setNewCategory] = useState('');
