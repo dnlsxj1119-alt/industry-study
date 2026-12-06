@@ -8,7 +8,8 @@ export const WEEKLY_PRESENTATION_TARGET = 1;
 export const BACKLOG_WEEKS = 2;
 
 /**
- * 할 일 한 주 = 일요일 00:00 ~ 토요일 23:59 (독일 시간).
+ * 할 일 한 주 = 월요일 00:00 ~ 일요일 23:59 (독일 시간). 기여도 위젯과 같은 한 주.
+ * 안내하는 마감은 토요일 23:59지만 엄격한 규칙은 아니라서, 일요일에 올린 것까지 그 주로 쳐준다.
  * 어느 나라에서 접속하든 같은 기준으로 세도록, 모든 날짜를 독일 달력 날짜로 바꿔서 비교한다.
  */
 export const DEADLINE_TIME_ZONE = 'Europe/Berlin';
@@ -41,9 +42,9 @@ function addDaysTo(day: Day, n: number): Day {
   return date.toISOString().slice(0, 10);
 }
 
-/** 그 날짜가 속한 할 일 주의 시작(일요일) */
+/** 그 날짜가 속한 할 일 주의 시작(월요일) */
 function weekStartOf(day: Day): Day {
-  return addDaysTo(day, -dayToUtc(day).getUTCDay());
+  return addDaysTo(day, -((dayToUtc(day).getUTCDay() + 6) % 7));
 }
 
 /** 화면 표시용: 달력 날짜를 이 컴퓨터 시간대의 자정 Date로 (format(…, 'M/d')에 쓰기 위함) */
@@ -71,15 +72,17 @@ interface WeekTasks {
   comments: { done: number; target: number; pending: Post[] };
   /** 아직 남은 할 일 개수 (기사 + 발표자료 + 댓글) */
   remaining: number;
-  /** 그 주 일요일 날짜 (yyyy-MM-dd). 주 단위 기록용 */
+  /** 그 주 월요일 날짜 (yyyy-MM-dd). 주 단위 기록용 */
   weekKey: string;
 }
 
 export interface WeeklyTaskProgress extends WeekTasks {
-  /** 마감(토요일)까지 남은 일수, 독일 날짜 기준. 0 = 오늘 마감 */
+  /** 안내 마감(토요일)까지 남은 일수, 독일 날짜 기준. 0 = 오늘 마감, -1 = 일요일(마감 지났지만 오늘까지 반영) */
   daysLeft: number;
-  /** 마감 시각: 독일 시간 토요일 23:59 */
+  /** 안내 마감 시각: 독일 시간 토요일 23:59 */
   deadline: Date;
+  /** 실제로 이번 주로 쳐주는 마지막 시각: 독일 시간 일요일 23:59 */
+  countsUntil: Date;
 }
 
 export interface BacklogWeek extends WeekTasks {
@@ -141,11 +144,12 @@ export function getWeeklyTaskProgress(
 ): WeeklyTaskProgress {
   const today = toBerlinDay(now);
   const weekStart = weekStartOf(today);
-  const saturday = addDaysTo(weekStart, 6);
+  const saturday = addDaysTo(weekStart, 5);
   return {
     ...computeWeek(member, posts, presentations, commentedMembers, weekStart),
     daysLeft: Math.round((dayToUtc(saturday).getTime() - dayToUtc(today).getTime()) / 86_400_000),
     deadline: berlinEndOfDay(saturday),
+    countsUntil: berlinEndOfDay(addDaysTo(weekStart, 6)),
   };
 }
 
@@ -161,14 +165,13 @@ export function getBacklog(
   const weeks: BacklogWeek[] = [];
   for (let i = 1; i <= BACKLOG_WEEKS; i++) {
     const weekStart = addDaysTo(thisWeek, -7 * i);
-    const saturday = addDaysTo(weekStart, 6);
     const tasks = computeWeek(member, posts, presentations, commentedMembers, weekStart);
     if (tasks.remaining === 0) continue;
     weeks.push({
       ...tasks,
       weekStart: dayToLocalDate(weekStart),
-      weekEnd: dayToLocalDate(saturday),
-      studyDate: saturday,
+      weekEnd: dayToLocalDate(addDaysTo(weekStart, 6)),
+      studyDate: addDaysTo(weekStart, 5), // 토요일 (스터디 날)
     });
   }
   return weeks;

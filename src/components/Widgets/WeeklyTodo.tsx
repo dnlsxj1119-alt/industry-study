@@ -12,11 +12,16 @@ interface WeeklyTodoProps {
 }
 
 export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPost }: WeeklyTodoProps) {
-  const { articles, presentations, comments, remaining, daysLeft, deadline } = progress;
+  const { articles, presentations, comments, remaining, daysLeft, deadline, countsUntil } = progress;
   const allDone = remaining === 0;
 
-  const deadlineLabel =
-    daysLeft === 0 ? '오늘 밤 마감 (독일 23:59)' : `토요일 마감 (독일 23:59) · D-${daysLeft}`;
+  // 안내 마감은 토요일이지만, 일요일(daysLeft < 0)까지는 이번 주로 쳐준다
+  const isGraceDay = daysLeft < 0;
+  const deadlineLabel = isGraceDay
+    ? '마감 지났어요 · 오늘까지는 이번 주로 쳐요'
+    : daysLeft === 0
+      ? '오늘 밤 마감 (독일 23:59)'
+      : `토요일 마감 (독일 23:59) · D-${daysLeft}`;
   // 독일이 아닌 곳에서 보면 내 시간으로 언제까지인지도 알려준다
   const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const localDeadline =
@@ -30,13 +35,19 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
               hour: 'numeric',
               minute: '2-digit',
             })
-              .formatToParts(deadline)
+              .formatToParts(isGraceDay ? countsUntil : deadline)
               .map(p => [p.type, p.value])
           );
           return `${parts.month}/${parts.day}(${parts.weekday}) ${parts.dayPeriod} ${parts.hour}:${parts.minute}`;
         })()
       : null;
-  const isUrgent = !allDone && daysLeft <= 1;
+  const labelTone = allDone
+    ? 'text-gray-500 bg-gray-50'
+    : isGraceDay
+      ? 'text-amber-700 bg-amber-50'
+      : daysLeft <= 1
+        ? 'text-red-600 bg-red-50'
+        : 'text-gray-500 bg-gray-50';
   const noArticlesToComment = comments.target === 0;
   const commentsDone = !noArticlesToComment && comments.pending.length === 0;
 
@@ -73,7 +84,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
         <span
           className={cn(
             'text-xs font-bold px-2 py-1 rounded-md whitespace-nowrap',
-            isUrgent ? 'text-red-600 bg-red-50' : 'text-gray-500 bg-gray-50'
+            labelTone
           )}
         >
           {deadlineLabel}
