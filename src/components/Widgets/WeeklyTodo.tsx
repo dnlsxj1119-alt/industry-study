@@ -12,20 +12,20 @@ interface WeeklyTodoProps {
 }
 
 export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPost }: WeeklyTodoProps) {
-  const { articles, presentations, comments, remaining, daysLeft, deadline, countsUntil } = progress;
+  const { articles, presentations, comments, remaining, daysLeft, deadline } = progress;
   const allDone = remaining === 0;
 
-  // 안내 마감은 토요일이지만, 일요일(daysLeft < 0)까지는 이번 주로 쳐준다
+  // 안내 마감은 토요일. 일요일(daysLeft < 0)에도 이번 주로 세지만, 그건 따로 알리지 않는다
   const isGraceDay = daysLeft < 0;
   const deadlineLabel = isGraceDay
-    ? '마감 지났어요 · 오늘까지는 이번 주로 쳐요'
+    ? '마감 지났어요 (독일 토요일 23:59)'
     : daysLeft === 0
       ? '오늘 밤 마감 (독일 23:59)'
       : `토요일 마감 (독일 23:59) · D-${daysLeft}`;
   // 독일이 아닌 곳에서 보면 내 시간으로 언제까지인지도 알려준다
   const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const localDeadline =
-    localTimeZone !== DEADLINE_TIME_ZONE
+    localTimeZone !== DEADLINE_TIME_ZONE && !isGraceDay
       ? (() => {
           const parts = Object.fromEntries(
             new Intl.DateTimeFormat('ko-KR', {
@@ -35,7 +35,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
               hour: 'numeric',
               minute: '2-digit',
             })
-              .formatToParts(isGraceDay ? countsUntil : deadline)
+              .formatToParts(deadline)
               .map(p => [p.type, p.value])
           );
           return `${parts.month}/${parts.day}(${parts.weekday}) ${parts.dayPeriod} ${parts.hour}:${parts.minute}`;
