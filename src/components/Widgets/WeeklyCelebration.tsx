@@ -1,8 +1,24 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import confetti from 'canvas-confetti';
 import type { Member } from '../../types';
 import type { WeeklyTaskProgress } from '../../lib/weeklyTasks';
+import { playCelebrationSound } from '../../lib/celebrationSound';
 
 const CONFETTI_COLORS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#ef4444'];
+
+/** 양쪽 아래 모서리와 가운데에서 꽃가루를 터뜨린다 (약 2초) */
+function fireConfetti() {
+  const base = { colors: CONFETTI_COLORS, zIndex: 70, disableForReducedMotion: true };
+  confetti({ ...base, particleCount: 120, spread: 90, startVelocity: 45, origin: { x: 0.5, y: 0.6 } });
+
+  const end = Date.now() + 1800;
+  const frame = () => {
+    confetti({ ...base, particleCount: 4, angle: 60, spread: 55, startVelocity: 60, origin: { x: 0, y: 0.9 } });
+    confetti({ ...base, particleCount: 4, angle: 120, spread: 55, startVelocity: 60, origin: { x: 1, y: 0.9 } });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  };
+  frame();
+}
 
 interface WeeklyCelebrationProps {
   member: Member;
@@ -10,7 +26,7 @@ interface WeeklyCelebrationProps {
 }
 
 /**
- * 이번 주 할 일을 모두 끝내면 축하 창을 띄운다.
+ * 이번 주 할 일을 모두 끝내면 축하 창을 띄운다 (꽃가루 + 효과음).
  * 멤버별로 한 주에 한 번만 보여준다 (localStorage에 기록).
  */
 export function WeeklyCelebration({ member, progress }: WeeklyCelebrationProps) {
@@ -26,19 +42,24 @@ export function WeeklyCelebration({ member, progress }: WeeklyCelebrationProps) 
     setOpen(true);
   }, [allDone, storageKey]);
 
-  const confetti = useMemo(
-    () =>
-      Array.from({ length: 80 }, (_, i) => ({
-        left: Math.random() * 100,
-        delay: Math.random() * 1.2,
-        duration: 2.4 + Math.random() * 1.8,
-        drift: (Math.random() - 0.5) * 200,
-        size: 6 + Math.random() * 6,
-        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-        round: Math.random() > 0.6,
-      })),
-    [open]
-  );
+  useEffect(() => {
+    if (!open) return;
+    fireConfetti();
+
+    // 페이지를 아직 한 번도 누르지 않았으면 브라우저가 소리를 막으므로, 첫 클릭 때 다시 재생한다
+    let pending = false;
+    const retry = () => {
+      if (pending) playCelebrationSound();
+      pending = false;
+    };
+    playCelebrationSound().then(ok => {
+      if (!ok) {
+        pending = true;
+        window.addEventListener('pointerdown', retry, { once: true });
+      }
+    });
+    return () => window.removeEventListener('pointerdown', retry);
+  }, [open]);
 
   if (!open || !progress) return null;
 
@@ -49,25 +70,6 @@ export function WeeklyCelebration({ member, progress }: WeeklyCelebrationProps) 
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
       onClick={() => setOpen(false)}
     >
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
-        {confetti.map((c, i) => (
-          <span
-            key={i}
-            className="absolute top-0 block"
-            style={{
-              left: `${c.left}%`,
-              width: c.size,
-              height: c.round ? c.size : c.size * 0.45,
-              backgroundColor: c.color,
-              borderRadius: c.round ? '9999px' : '2px',
-              animation: `confetti-fall ${c.duration}s ease-in ${c.delay}s forwards`,
-              transform: 'translate3d(0, -10vh, 0)',
-              ['--drift' as string]: `${c.drift}px`,
-            }}
-          />
-        ))}
-      </div>
-
       <div
         role="dialog"
         aria-modal="true"
