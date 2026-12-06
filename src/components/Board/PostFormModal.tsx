@@ -8,13 +8,15 @@ import { cn } from '../../lib/utils';
 interface PostFormModalProps {
   currentMember: Member;
   editPost?: Post;
+  /** 새 글일 때 스터디 날짜 기본값 (밀린 일에서 늦게 올릴 때) */
+  defaultStudyDate?: string;
   categories: string[];
   onAddCategory: (name: string) => Promise<void>;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function PostFormModal({ currentMember, editPost, categories, onAddCategory, onClose, onSuccess }: PostFormModalProps) {
+export function PostFormModal({ currentMember, editPost, defaultStudyDate, categories, onAddCategory, onClose, onSuccess }: PostFormModalProps) {
   const [title, setTitle] = useState(editPost?.title || '');
   const [url, setUrl] = useState(editPost?.url || '');
   const [source, setSource] = useState(editPost?.source || '');
@@ -23,7 +25,7 @@ export function PostFormModal({ currentMember, editPost, categories, onAddCatego
   const [content, setContent] = useState(editPost?.content || '');
   const [category, setCategory] = useState<string>(editPost?.category || '반도체');
   const [tagsInput, setTagsInput] = useState(editPost?.tags.join(', ') || '');
-  const [studyDate, setStudyDate] = useState(editPost?.study_date || new Date().toISOString().split('T')[0]);
+  const [studyDate, setStudyDate] = useState(editPost?.study_date || defaultStudyDate || new Date().toISOString().split('T')[0]);
   const [contributionPoint, setContributionPoint] = useState<number>(editPost?.contribution_point || 1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newCategory, setNewCategory] = useState('');

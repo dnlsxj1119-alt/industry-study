@@ -8,7 +8,7 @@ import { BookFormModal } from './components/Book/BookFormModal';
 import { Plus } from 'lucide-react';
 import { api, isSupabaseConfigured } from './lib/supabase';
 import { Post, Category, Member, AppUpdate, Book, Notification, Presentation } from './types';
-import { getWeeklyTaskProgress } from './lib/weeklyTasks';
+import { getWeeklyTaskProgress, getBacklog } from './lib/weeklyTasks';
 import { MEMBERS } from './constants/members';
 import { TabId } from './components/Sidebar';
 import { NotificationBell } from './components/NotificationBell';
@@ -47,7 +47,10 @@ function App() {
   const [categories, setCategories] = useState<string[]>(['반도체', 'AI', '자동차', '배터리', '전력/에너지', '경제/시장']);
   const [isLoading, setIsLoading] = useState(false);
   const [presentations, setPresentations] = useState<Presentation[]>([]);
-  const [openPresentationForm, setOpenPresentationForm] = useState(false);
+  // 홈의 할 일에서 발표자료 작성 창을 열 때 (date: 밀린 주의 발표 예정일)
+  const [openPresentationForm, setOpenPresentationForm] = useState<{ date?: string } | null>(null);
+  // 밀린 일에서 기사를 늦게 올릴 때 미리 채울 스터디 날짜
+  const [newPostDate, setNewPostDate] = useState<string | undefined>(undefined);
   const [activeTagFilter, setActiveTagFilter] = useState<string | null>(null);
 
   // Check localStorage for saved member on initial load
@@ -130,6 +133,11 @@ function App() {
     [currentMember, posts, presentations, commentedMembers]
   );
 
+  const backlog = useMemo(
+    () => (currentMember ? getBacklog(currentMember, posts, presentations, commentedMembers) : []),
+    [currentMember, posts, presentations, commentedMembers]
+  );
+
   const handleTagClick = (tag: string) => {
     setActiveTagFilter(tag);
     setActiveCategory('전체');
@@ -197,8 +205,9 @@ function App() {
             onGoToUpdates={() => setCurrentTab('업데이트')}
             onTagClick={handleTagClick}
             weeklyProgress={weeklyProgress}
-            onAddArticle={() => { setEditingPost(undefined); setIsFormOpen(true); }}
-            onAddPresentation={() => { setOpenPresentationForm(true); setCurrentTab('발표자료'); }}
+            backlog={backlog}
+            onAddArticle={(date) => { setEditingPost(undefined); setNewPostDate(date); setIsFormOpen(true); }}
+            onAddPresentation={(date) => { setOpenPresentationForm({ date }); setCurrentTab('발표자료'); }}
             onOpenPost={setSelectedPost}
           />
         );
@@ -243,8 +252,9 @@ function App() {
         return (
           <PresentationPage
             currentMember={currentMember}
-            autoOpenForm={openPresentationForm}
-            onAutoOpenHandled={() => setOpenPresentationForm(false)}
+            autoOpenForm={!!openPresentationForm}
+            autoOpenDate={openPresentationForm?.date}
+            onAutoOpenHandled={() => setOpenPresentationForm(null)}
           />
         );
       case '지도':
@@ -309,7 +319,7 @@ function App() {
           </button>
         ) : !['발표자료', '지도', '업데이트'].includes(currentTab) && (
           <button
-            onClick={() => { setEditingPost(undefined); setIsFormOpen(true); }}
+            onClick={() => { setEditingPost(undefined); setNewPostDate(undefined); setIsFormOpen(true); }}
             className="flex items-center px-5 py-2.5 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-all shadow-sm hover:shadow active:scale-95 pointer-events-auto"
           >
             <Plus className="w-5 h-5 md:mr-2" />
@@ -344,6 +354,7 @@ function App() {
         <PostFormModal 
           currentMember={currentMember} 
           editPost={editingPost}
+          defaultStudyDate={newPostDate}
           categories={categories}
           onAddCategory={async (newCat) => {
             try {
@@ -360,10 +371,12 @@ function App() {
           onClose={() => {
             setIsFormOpen(false);
             setEditingPost(undefined);
+            setNewPostDate(undefined);
           }} 
           onSuccess={() => {
             setIsFormOpen(false);
             setEditingPost(undefined);
+            setNewPostDate(undefined);
             loadData();
           }}
         />

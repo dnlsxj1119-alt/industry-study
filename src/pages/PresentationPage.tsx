@@ -16,10 +16,12 @@ interface PresentationPageProps {
   currentMember: Member;
   /** 홈의 '이번 주 할 일'에서 넘어오면 작성 창을 바로 연다 */
   autoOpenForm?: boolean;
+  /** 자동으로 열 때 발표 예정일 기본값 */
+  autoOpenDate?: string;
   onAutoOpenHandled?: () => void;
 }
 
-export function PresentationPage({ currentMember, autoOpenForm, onAutoOpenHandled }: PresentationPageProps) {
+export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, onAutoOpenHandled }: PresentationPageProps) {
   const [presentations, setPresentations] = useState<Presentation[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -64,6 +66,7 @@ export function PresentationPage({ currentMember, autoOpenForm, onAutoOpenHandle
   useEffect(() => {
     if (autoOpenForm) {
       openNewModal();
+      if (autoOpenDate) setStudyDate(autoOpenDate);
       onAutoOpenHandled?.();
     }
   }, [autoOpenForm]);
