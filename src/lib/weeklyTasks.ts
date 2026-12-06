@@ -2,7 +2,7 @@ import { isSameWeek, startOfWeek, endOfWeek, differenceInCalendarDays, format } 
 import type { Post, Presentation, Member } from '../types';
 
 // 멤버 1인당 매주 해야 하는 업로드 개수
-export const WEEKLY_ARTICLE_TARGET = 3;
+export const WEEKLY_ARTICLE_TARGET = 1;
 export const WEEKLY_PRESENTATION_TARGET = 1;
 
 const WEEK_OPTS = { weekStartsOn: 1 as const }; // 월요일 시작, 일요일 마감
