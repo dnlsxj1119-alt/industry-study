@@ -107,9 +107,10 @@ function computeWeek(
   // 기사: 스터디 날짜 기준 (없으면 올린 시각)
   const articleCount = posts.filter(p => p.author === member && inWeek(p.study_date || p.created_at)).length;
 
-  // 발표자료: 그 주에 올렸거나, 발표 예정일이 그 주인 것
+  // 발표자료: 기사와 같이 발표 날짜 기준 (없으면 올린 시각).
+  // 지난주 날짜로 늦게 올린 자료가 이번 주 할 일까지 채우지 않도록, 한 자료는 한 주에만 센다.
   const presentationCount = presentations.filter(
-    p => p.author === member && (inWeek(p.created_at) || inWeek(p.study_date))
+    p => p.author === member && inWeek(p.study_date || p.created_at)
   ).length;
 
   // 댓글: 지난주에 다른 멤버가 올린 기사마다 댓글 1개씩, 이번 주 토요일까지.
