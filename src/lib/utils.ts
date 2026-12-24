@@ -2,6 +2,9 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { Member } from '../types';
 
+/** 터치 키보드에는 Shift+Enter가 없어 Enter를 줄바꿈으로 써야 하는 기기인지 */
+export const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

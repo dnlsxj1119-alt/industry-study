@@ -11,6 +11,7 @@ import { HtmlRenderer } from '../components/HtmlRenderer';
 
 // 이 날짜(포함) 이후의 주차는 멤버가 4명이라 한 줄에 4개씩 배치한다
 const FOUR_COLUMN_START_DATE = '2026.09.19';
+const FOUR_COLUMN_END_DATE = '2026.12.21';
 
 interface PresentationPageProps {
   currentMember: Member;
@@ -193,7 +194,7 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex justify-between items-end mb-2">
+      <div className="flex justify-between items-center sm:items-end gap-3 mb-2">
         <div className="flex items-center space-x-3">
           <div className="p-3 bg-amber-100 text-amber-700 rounded-xl">
             <Mic className="w-6 h-6" />
@@ -205,7 +206,7 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
         </div>
         <button
           onClick={openNewModal}
-          className="flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors shadow-sm font-medium text-sm"
+          className="shrink-0 whitespace-nowrap flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors shadow-sm font-medium text-sm"
         >
           <Plus className="w-4 h-4" />
           <span>등록하기</span>
@@ -228,8 +229,8 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
       <div className="space-y-10">
         {sortedWeeks.map(weekKey => {
           const [weekStr, dateStr] = weekKey.split('|');
-          // 2026.09.19 (9월 3주차)부터 인원이 4명으로 늘어 한 줄에 4개씩 보여준다
-          const isFourColumnWeek = dateStr >= FOUR_COLUMN_START_DATE;
+          // 2026.09.19 (9월 3주차)부터 4명이라 한 줄에 4개씩, 다시 3명이 된 2026.12.21부터는 3개씩 보여준다
+          const isFourColumnWeek = dateStr >= FOUR_COLUMN_START_DATE && dateStr < FOUR_COLUMN_END_DATE;
           return (
           <div key={weekKey} className="animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="flex items-baseline space-x-2 mb-4 pl-1">
@@ -240,14 +241,14 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
               </h3>
             </div>
             
-            <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${isFourColumnWeek ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
+            <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 [&>*]:min-w-0 ${isFourColumnWeek ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
               {groupedPresentations[weekKey].map(p => (
                 <div 
                   key={p.id} 
                   onClick={() => setViewingPost(p)}
                   className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md hover:border-primary-200 transition-all flex flex-col group p-5 cursor-pointer relative"
                 >
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 leading-tight pr-12 group-hover:text-primary-700 transition-colors">
+                  <h3 className="text-lg font-bold text-gray-900 mb-2 leading-tight pr-16 md:pr-12 group-hover:text-primary-700 transition-colors">
                     {p.title}
                     {p.updated_at && p.updated_at !== p.created_at && (
                       <span className="ml-2 text-[11px] font-normal text-gray-400 align-middle">(수정됨)</span>
@@ -290,10 +291,10 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
                   </div>
                   
                   {(p.author === currentMember || currentMember === ADMIN_MEMBER) && (
-                    <div className="absolute top-4 right-4 flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 backdrop-blur-sm rounded-md shadow-sm border border-gray-100">
+                    <div className="absolute top-4 right-4 flex items-center space-x-1 md:opacity-0 md:group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-white/90 backdrop-blur-sm rounded-md shadow-sm border border-gray-100">
                       <button 
                         onClick={(e) => { e.stopPropagation(); openEditModal(p); }} 
-                        className="p-1.5 text-gray-400 hover:text-gray-600 rounded-md hover:bg-gray-100"
+                        className="p-2 md:p-1.5 text-gray-400 hover:text-gray-600 rounded-md hover:bg-gray-100"
                         title="수정"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -301,7 +302,7 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
                       {p.author === currentMember && (
                         <button 
                           onClick={(e) => { e.stopPropagation(); handleDelete(p.id); }} 
-                          className="p-1.5 text-gray-400 hover:text-red-500 rounded-md hover:bg-gray-100"
+                          className="p-2 md:p-1.5 text-gray-400 hover:text-red-500 rounded-md hover:bg-gray-100"
                           title="삭제"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -323,16 +324,16 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
+        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 modal-overlay flex items-center justify-center sm:p-4">
+          <div className="bg-white sm:rounded-2xl w-full max-w-2xl h-dvh sm:h-auto sm:max-h-[90dvh] overflow-y-auto shadow-xl">
+            <div className="flex items-center justify-between px-4 py-3 sm:p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
               <h2 className="text-xl font-bold text-gray-900">{editingId ? '발표자료 수정' : '새 발표자료 등록'}</h2>
               <button onClick={() => setIsModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
             
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
+            <form onSubmit={handleSubmit} className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6 space-y-6">
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">발표 주제</label>
                 <input
@@ -468,9 +469,9 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
 
       {/* View Modal */}
       {viewingPost && (
-        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between p-5 border-b border-gray-100 bg-white z-10 shrink-0">
+        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 modal-overlay flex items-center justify-center sm:p-4">
+          <div className="bg-white sm:rounded-2xl w-full max-w-3xl h-dvh sm:h-auto sm:max-h-[90dvh] overflow-hidden shadow-2xl flex flex-col animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between px-4 py-2 sm:p-5 border-b border-gray-100 bg-white z-10 shrink-0">
               <div className="flex items-center space-x-2 text-gray-500 text-sm font-medium">
                 <Mic className="w-4 h-4" />
                 <span>발표자료 상세</span>
@@ -503,9 +504,9 @@ export function PresentationPage({ currentMember, autoOpenForm, autoOpenDate, on
               </div>
             </div>
             
-            <div className="p-6 md:p-8 overflow-y-auto">
+            <div className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6 md:p-8 overflow-y-auto overscroll-contain">
               <div className="mb-8">
-                <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-5 leading-tight">
+                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 wrap-anywhere mb-5 leading-tight">
                   {viewingPost.title}
                   {viewingPost.updated_at && viewingPost.updated_at !== viewingPost.created_at && (
                     <span className="ml-3 text-sm font-normal text-gray-400 align-middle tracking-normal">(수정됨)</span>

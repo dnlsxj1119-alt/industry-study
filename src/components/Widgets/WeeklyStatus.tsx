@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Post, Book, Member, WeeklyGoal } from '../../types';
-import { MEMBERS, ADMIN_MEMBER } from '../../constants/members';
+import { membersInWeek, ADMIN_MEMBER } from '../../constants/members';
 import { DEFAULT_WEEKLY_GOAL } from '../../constants/goals';
 import { cn, getMemberColorClasses, getMemberBgClass, getMemberTextClass } from '../../lib/utils';
 import { isSameWeek, startOfWeek, endOfWeek, subWeeks, format } from 'date-fns';
@@ -14,7 +15,6 @@ interface WeeklyStatusProps {
 }
 
 export function WeeklyStatus({ posts, books = [], currentMember }: WeeklyStatusProps) {
-  const members: Member[] = [...MEMBERS];
   const [targetPerMember, setTargetPerMember] = useState(DEFAULT_WEEKLY_GOAL);
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(DEFAULT_WEEKLY_GOAL);
@@ -26,6 +26,8 @@ export function WeeklyStatus({ posts, books = [], currentMember }: WeeklyStatusP
   const weekEnd = endOfWeek(referenceDate, { weekStartsOn: 1 });
   const weekStartDateStr = format(weekStart, 'yyyy-MM-dd');
   const isCurrentWeek = weekOffset === 0;
+  // 나간 멤버는 활동하던 주에서만 보인다
+  const members = membersInWeek(weekStartDateStr);
 
   useEffect(() => {
     const fetchGoal = async () => {
@@ -100,7 +102,7 @@ export function WeeklyStatus({ posts, books = [], currentMember }: WeeklyStatusP
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={() => setWeekOffset(prev => prev + 1)}
-          className="p-1 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
+          className="p-2 sm:p-1 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
           title="지난 주"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -122,7 +124,7 @@ export function WeeklyStatus({ posts, books = [], currentMember }: WeeklyStatusP
         <button
           onClick={() => setWeekOffset(prev => Math.max(0, prev - 1))}
           disabled={isCurrentWeek}
-          className="p-1 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-400 disabled:cursor-not-allowed"
+          className="p-2 sm:p-1 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-400 disabled:cursor-not-allowed"
           title="다음 주"
         >
           <ChevronRight className="w-4 h-4" />
@@ -171,8 +173,9 @@ export function WeeklyStatus({ posts, books = [], currentMember }: WeeklyStatusP
         })}
       </div>
 
-      {isEditing && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      {/* 카드의 hover transform 안에 갇히지 않도록 body에 그린다 */}
+      {isEditing && createPortal(
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 modal-overlay flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden card-shadow">
             <div className="flex justify-between items-center p-5 border-b border-gray-100">
               <h3 className="text-lg font-bold text-gray-900">이번 주 목표 설정</h3>
@@ -216,7 +219,8 @@ export function WeeklyStatus({ posts, books = [], currentMember }: WeeklyStatusP
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

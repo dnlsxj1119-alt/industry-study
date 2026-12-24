@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Post, Comment, CommentType, Member } from '../../types';
 import { X, MessageCircle, ExternalLink, Bookmark, Pencil, Trash2 } from 'lucide-react';
 import { HtmlRenderer } from '../HtmlRenderer';
-import { cn, getMemberColorClasses, getMemberTextClass } from '../../lib/utils';
+import { cn, isTouchDevice, getMemberColorClasses, getMemberTextClass } from '../../lib/utils';
 import { api } from '../../lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
 import { ko } from 'date-fns/locale';
@@ -141,8 +141,8 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl relative">
+    <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm modal-overlay flex items-center justify-center sm:p-4 z-50 animate-in fade-in duration-200">
+      <div className="bg-white sm:rounded-2xl max-w-3xl w-full h-dvh sm:h-auto sm:max-h-[90dvh] flex flex-col shadow-2xl relative">
         
         {error && (
           <div className="absolute top-0 left-0 right-0 bg-red-100 text-red-700 px-4 py-2 text-sm text-center font-medium rounded-t-2xl">
@@ -151,9 +151,9 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
         )}
 
         {/* Header (Sticky) */}
-        <div className={cn("flex-none border-b border-gray-100 p-6 bg-white rounded-t-2xl relative", error && "mt-8")}>
-          <div className="pr-8">
-            <div className="flex items-center space-x-2 mb-2">
+        <div className={cn("flex-none border-b border-gray-100 px-4 pt-2 pb-4 sm:p-6 bg-white sm:rounded-t-2xl relative flex flex-col-reverse sm:block", error && "mt-8")}>
+          <div className="sm:pr-8">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded-md text-xs font-semibold">
                 {post.category}
               </span>
@@ -162,14 +162,14 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
               </span>
               <span className="text-gray-400 text-sm">출처: {post.source}</span>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 leading-tight mb-2">{post.title}</h2>
-            <div className="flex items-center space-x-3 text-sm font-medium">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight wrap-anywhere mb-2">{post.title}</h2>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-medium">
               <span className="text-gray-800 bg-gray-100 px-2 py-0.5 rounded">{studyDateStr} 스터디</span>
               <span className="text-gray-400 text-xs" title="업로드 일시">{createdDate} {createdTime}</span>
               {isEdited && <span className="text-gray-400 text-xs bg-gray-50 px-1.5 py-0.5 rounded border">수정됨</span>}
               {post.url && (
                 <>
-                  <span className="text-gray-300">•</span>
+                  <span className="hidden sm:inline text-gray-300">•</span>
                   <a href={post.url} target="_blank" rel="noreferrer" className="inline-flex items-center text-primary-600 hover:text-primary-700">
                     원문 보기 <ExternalLink className="w-4 h-4 ml-1" />
                   </a>
@@ -178,7 +178,7 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
             </div>
           </div>
           
-          <div className="absolute top-4 right-4 flex items-center space-x-1">
+          <div className="flex items-center justify-end space-x-1 -mr-2 mb-1 sm:m-0 sm:absolute sm:top-4 sm:right-4">
             {onToggleBookmark && (
               <button
                 onClick={onToggleBookmark}
@@ -211,9 +211,9 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
         </div>
 
         {/* Content (Scrollable) */}
-        <div className="flex-1 overflow-y-auto p-6 bg-gray-50/50">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 bg-gray-50/50">
           {post.content && (
-            <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm mb-6">
+            <div className="bg-white p-4 sm:p-6 rounded-xl border border-gray-100 shadow-sm mb-6">
               <h4 className="text-sm font-bold text-gray-500 mb-3 uppercase tracking-wider flex items-center">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mr-2"></span>
                 기사 내용
@@ -278,14 +278,14 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
                             setEditingCommentId(comment.id);
                             setEditCommentText(comment.content);
                           }} 
-                          className="p-1 text-gray-400 hover:text-gray-600 transition-colors" 
+                          className="p-2 sm:p-1 text-gray-400 hover:text-gray-600 transition-colors" 
                           title="댓글 수정"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button 
                           onClick={() => handleDeleteComment(comment.id)} 
-                          className="p-1 text-gray-400 hover:text-red-500 transition-colors" 
+                          className="p-2 sm:p-1 text-gray-400 hover:text-red-500 transition-colors" 
                           title="댓글 삭제"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -300,7 +300,7 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
                         value={editCommentText}
                         onChange={(e) => setEditCommentText(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
+                          if (e.key === 'Enter' && !e.shiftKey && !isTouchDevice()) {
                             e.preventDefault();
                             if (editCommentText.trim()) {
                               handleUpdateComment(comment.id);
@@ -345,8 +345,8 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
         </div>
 
         {/* Comment Form */}
-        <div className="p-4 border-t border-gray-200 bg-white">
-          <form onSubmit={handleSubmitComment} className="p-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
+        <div className="flex-none pb-[env(safe-area-inset-bottom)] sm:p-4 border-t border-gray-200 bg-white">
+          <form onSubmit={handleSubmitComment} className="p-3 sm:p-4 space-y-2 sm:border-t border-gray-100 bg-gray-50/50 sm:rounded-b-2xl">
             <div className="flex space-x-2">
               {(['동의', '반론', '추가자료', '질문'] as CommentType[]).map(type => (
                 <button
@@ -369,7 +369,7 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
                 value={newComment}
                 onChange={e => setNewComment(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
+                  if (e.key === 'Enter' && !e.shiftKey && !isTouchDevice()) {
                     e.preventDefault();
                     if (newComment.trim()) {
                       // Submit by creating a synthetic event since we are not using the form submit directly here
@@ -377,14 +377,14 @@ export function PostModal({ post, currentMember, isBookmarked = false, onToggleB
                     }
                   }
                 }}
-                placeholder={`${currentMember}(으)로 의견 남기기... (Enter로 등록, Shift+Enter로 줄바꿈)`}
-                className="flex-1 px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors text-sm resize-none"
+                placeholder={`${currentMember}(으)로 의견 남기기...${isTouchDevice() ? '' : ' (Enter로 등록, Shift+Enter로 줄바꿈)'}`}
+                className="flex-1 min-w-0 px-3 sm:px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors text-sm resize-none"
                 rows={2}
               />
               <button
                 type="submit"
                 disabled={isSubmitting || !newComment.trim()}
-                className="px-6 py-2 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="shrink-0 px-4 sm:px-6 py-2 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 등록
               </button>

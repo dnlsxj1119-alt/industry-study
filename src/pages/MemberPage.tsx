@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Post, Book, Member, Category } from '../types';
-import { MEMBERS } from '../constants/members';
+import { MEMBERS, hasLeft } from '../constants/members';
 import { PostCard } from '../components/Board/PostCard';
 import { Users, ChevronRight } from 'lucide-react';
 import { WeeklyStatus } from '../components/Widgets/WeeklyStatus';
@@ -37,7 +37,7 @@ export function MemberPage({ posts, books = [], currentMember, commentCounts, bo
 
       <div className="flex flex-col md:flex-row gap-6">
         <div className="w-full md:w-64 shrink-0">
-          <div className="bg-white rounded-2xl p-4 border border-gray-100 card-shadow space-y-2 mb-6">
+          <div className="bg-white rounded-2xl p-4 border border-gray-100 card-shadow grid grid-cols-2 md:grid-cols-1 gap-2 mb-6">
             {members.map(member => (
               <button
                 key={member}
@@ -46,7 +46,8 @@ export function MemberPage({ posts, books = [], currentMember, commentCounts, bo
                   "w-full flex items-center justify-between p-3 rounded-xl transition-all border",
                   selectedMember === member 
                     ? getMemberColorClasses(member)
-                    : "text-gray-600 hover:bg-gray-50 border-transparent"
+                    : "text-gray-600 hover:bg-gray-50 border-transparent",
+                  hasLeft(member) && selectedMember !== member && "opacity-50"
                 )}
               >
                 <div className="flex items-center">
@@ -65,7 +66,7 @@ export function MemberPage({ posts, books = [], currentMember, commentCounts, bo
           <WeeklyStatus posts={posts} books={books} />
         </div>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <h3 className="text-lg font-bold text-gray-900 mb-4">{selectedMember}의 글 모아보기</h3>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {memberPosts.map(post => (

@@ -71,10 +71,11 @@ export function RichTextEditor({ content, onChange, placeholder, minHeight = '20
         onClick();
       }}
       className={cn(
-        'p-1.5 rounded transition-colors',
+        'p-2 md:p-1.5 rounded transition-colors',
         isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
       )}
       title={title}
+      aria-label={title}
     >
       <Icon className="w-4 h-4" />
     </button>

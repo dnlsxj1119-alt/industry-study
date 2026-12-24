@@ -36,7 +36,7 @@ export function BookCard({ book, currentMember, commentCount = 0, onClick, onEdi
   return (
     <div
       onClick={onClick}
-      className={cn("bg-white rounded-2xl p-5 cursor-pointer card-shadow border hover:shadow-md flex flex-col h-full relative overflow-hidden transition-all", getMemberBorderClass(book.member))}
+      className={cn("bg-white rounded-2xl p-4 sm:p-5 cursor-pointer card-shadow border hover:shadow-md flex flex-col h-full relative overflow-hidden transition-all", getMemberBorderClass(book.member))}
     >
       <div className={cn("absolute top-0 left-0 right-0 h-1", getMemberColorClasses(book.member).split(' ')[0])} />
       <div className="flex justify-between items-start mb-3">
@@ -58,7 +58,7 @@ export function BookCard({ book, currentMember, commentCount = 0, onClick, onEdi
         {book.member === currentMember && (
           <button
             onClick={(e) => { e.stopPropagation(); onEdit(book); }}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-md transition-colors shrink-0"
+            className="p-2 sm:p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-md transition-colors shrink-0"
             title="책 정보 수정"
           >
             <Pencil className="w-4 h-4" />

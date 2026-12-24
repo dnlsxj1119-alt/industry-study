@@ -94,8 +94,8 @@ export function UpdatePage({ currentMember }: UpdatePageProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto pb-20">
-      <div className="flex items-center justify-between mb-8">
+    <div className="max-w-4xl mx-auto pb-4 md:pb-20">
+      <div className="flex items-center justify-between gap-3 mb-4 md:mb-8">
         <div className="flex items-center space-x-3">
           <div className="p-3 bg-blue-100 text-blue-700 rounded-xl">
             <Bell className="w-6 h-6" />
@@ -109,7 +109,7 @@ export function UpdatePage({ currentMember }: UpdatePageProps) {
         {isAdmin && (
           <button 
             onClick={openNewForm}
-            className="flex items-center px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-all shadow-sm active:scale-95"
+            className="shrink-0 whitespace-nowrap flex items-center px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-all shadow-sm active:scale-95"
           >
             <Plus className="w-4 h-4 mr-2" />
             업데이트 작성
@@ -136,7 +136,7 @@ export function UpdatePage({ currentMember }: UpdatePageProps) {
                 className="py-5 first:pt-4 last:pb-0 relative group"
               >
                 {isAdmin && (
-                  <div className="absolute top-5 right-0 flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute top-5 right-0 flex items-center space-x-1 md:opacity-0 md:group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
                     <button 
                       onClick={() => openEditForm(update)}
                       className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
@@ -163,7 +163,7 @@ export function UpdatePage({ currentMember }: UpdatePageProps) {
                     {update.title}
                   </h3>
                   
-                  <div className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+                  <div className="text-sm text-gray-700 whitespace-pre-wrap wrap-anywhere leading-relaxed">
                     {update.content}
                   </div>
                 </div>
@@ -175,8 +175,8 @@ export function UpdatePage({ currentMember }: UpdatePageProps) {
 
       {/* Form Modal */}
       {isFormOpen && (
-        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[60] modal-overlay flex items-center justify-center sm:p-4">
+          <div className="bg-white sm:rounded-2xl w-full max-w-2xl h-dvh sm:h-auto sm:max-h-[90dvh] overflow-hidden shadow-2xl flex flex-col animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-5 border-b border-gray-100 bg-gray-50/80 z-10 shrink-0">
               <h3 className="text-lg font-bold text-gray-900">
                 {editingUpdate ? '업데이트 수정' : '새 업데이트 작성'}
@@ -187,7 +187,7 @@ export function UpdatePage({ currentMember }: UpdatePageProps) {
             </div>
             
             <form onSubmit={handleSave} className="flex flex-col h-full overflow-hidden">
-              <div className="p-6 overflow-y-auto space-y-6">
+              <div className="p-4 sm:p-6 overflow-y-auto space-y-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-900 mb-2">제목</label>
                   <input
@@ -211,7 +211,7 @@ export function UpdatePage({ currentMember }: UpdatePageProps) {
                   />
                 </div>
               </div>
-              <div className="p-5 border-t border-gray-100 bg-gray-50 shrink-0 flex justify-end space-x-3">
+              <div className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-5 border-t border-gray-100 bg-gray-50 shrink-0 flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}

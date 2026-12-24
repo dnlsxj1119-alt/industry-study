@@ -314,6 +314,14 @@ export function MapPage({ posts, onPostClick, onGoToPresentations }: MapPageProp
     return graph.nodes.filter(n => ids.has(n.id));
   }, [selected, graph]);
 
+  // 좁은 화면에서는 상세가 지도 아래에 나오므로 노드를 고르면 보이는 곳까지 내려준다
+  const detailRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selected && window.matchMedia('(max-width: 1023px)').matches) {
+      detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [selected]);
+
   const loading = status !== null;
   const empty = !items.length;
 
@@ -342,7 +350,7 @@ export function MapPage({ posts, onPostClick, onGoToPresentations }: MapPageProp
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="제목·요약 검색"
-          className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg w-44 focus:outline-none focus:ring-2 focus:ring-primary-200"
+          className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg w-full sm:w-44 focus:outline-none focus:ring-2 focus:ring-primary-200"
         />
         <label className="flex items-center gap-1.5 text-sm text-gray-600 cursor-pointer">
           <input type="checkbox" checked={hideIsolated} onChange={e => setHideIsolated(e.target.checked)} className="accent-indigo-600" />
@@ -352,13 +360,13 @@ export function MapPage({ posts, onPostClick, onGoToPresentations }: MapPageProp
       </div>
 
       <div className="flex flex-col lg:flex-row gap-4">
-        <div ref={wrapRef} className="relative flex-1 h-[560px] bg-white rounded-2xl border border-gray-100 card-shadow overflow-hidden">
+        <div ref={wrapRef} className="relative lg:flex-1 h-[50dvh] min-h-[320px] lg:h-[560px] bg-white rounded-2xl border border-gray-100 card-shadow overflow-hidden">
           {empty && <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">등록된 기사나 발표가 없어요.</div>}
           {loading && graph.nodes.length === 0 && (
             <div className="absolute inset-0 z-10 bg-white/85 flex flex-col items-center justify-center gap-2 text-sm text-gray-600">
               <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
               {status!.modelPct !== undefined && status!.modelPct < 100
-                ? <>AI 모델 다운로드 중… {Math.round(status!.modelPct)}% <span className="text-xs text-gray-400">(118MB, 이 컴퓨터에서 처음 한 번만)</span></>
+                ? <>AI 모델 다운로드 중… {Math.round(status!.modelPct)}% <span className="text-xs text-gray-400">(118MB, 이 기기에서 처음 한 번만)</span></>
                 : <>내용 분석 중… {status!.done} / {status!.total}</>}
             </div>
           )}
@@ -436,12 +444,12 @@ export function MapPage({ posts, onPostClick, onGoToPresentations }: MapPageProp
           )}
         </div>
 
-        <div className="lg:w-72 flex flex-col gap-4">
+        <div className="min-w-0 lg:w-72 flex flex-col gap-4">
           {selected && (
-            <div className="bg-white rounded-2xl border border-gray-100 card-shadow p-4">
+            <div ref={detailRef} className="scroll-mt-20 scroll-mb-24 bg-white rounded-2xl border border-gray-100 card-shadow p-4">
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[11px] font-bold text-gray-400">{selected.kind === 'post' ? '기사' : '발표'}{selected.date ? ` · ${selected.date}` : ''}</span>
-                <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>
+                <button onClick={() => setSelected(null)} aria-label="닫기" className="p-2 -m-2 text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>
               </div>
               <h3 className="font-bold text-gray-900 mt-1 leading-snug">{selected.title}</h3>
               <span className={cn('inline-block mt-2 text-xs px-2 py-0.5 rounded-full border font-medium', getMemberColorClasses(selected.author))}>{selected.author}</span>
@@ -473,7 +481,7 @@ export function MapPage({ posts, onPostClick, onGoToPresentations }: MapPageProp
                 <li key={c.ci}>
                   <button onClick={() => setSelected(c.hub)} className="flex items-start gap-2 text-left w-full">
                     <span className="w-3 h-3 rounded-full mt-1 shrink-0" style={{ background: c.color }} />
-                    <span className="text-sm leading-snug">
+                    <span className="min-w-0 flex-1 text-sm leading-snug">
                       <span className="font-semibold text-gray-800">{c.keywords.join(' · ') || c.hub.title.slice(0, 22)}</span>
                       <span className="text-xs text-gray-400"> {c.members.length}건</span>
                       <span className="block text-xs text-gray-400 truncate">{c.hub.title}</span>

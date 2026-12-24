@@ -72,7 +72,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
   }
 
   return (
-    <div className="bg-white rounded-2xl p-5 card-shadow border border-gray-100 mb-8">
+    <div className="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-gray-100 mb-8">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2 whitespace-nowrap">
           <ListTodo className="w-5 h-5 text-primary-600" />
@@ -91,7 +91,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
         </span>
       </div>
       {localDeadline && (
-        <p className="-mt-2 mb-3 text-right text-[11px] text-gray-400">내 시간으로는 {localDeadline}까지</p>
+        <p className="-mt-2 mb-3 sm:text-right text-[11px] text-gray-400">내 시간으로는 {localDeadline}까지</p>
       )}
 
       <ul className="space-y-2">

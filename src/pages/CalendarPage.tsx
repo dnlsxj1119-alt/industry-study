@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Post, Book, Member, Category } from '../types';
-import { MEMBERS } from '../constants/members';
+import { MEMBERS, hasLeft } from '../constants/members';
 import { PostCard } from '../components/Board/PostCard';
 import { BookCard } from '../components/Book/BookCard';
 import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, isSameMonth } from 'date-fns';
 import { ko } from 'date-fns/locale';
-import { cn, getMemberBgClass } from '../lib/utils';
+import { BookOpen } from 'lucide-react';
+import { cn, getMemberBgClass, getMemberTextClass } from '../lib/utils';
 
 interface CalendarPageProps {
   posts: Post[];
@@ -65,21 +66,21 @@ export function CalendarPage({ posts, books, currentMember, commentCounts, bookC
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
+      <div className="bg-white p-3 sm:p-6 rounded-2xl border border-gray-100 card-shadow">
         <div className="flex justify-between items-center mb-4">
-          <button onClick={prevMonth} className="p-2 bg-gray-50 rounded-lg hover:bg-gray-100">&lt;</button>
+          <button onClick={prevMonth} className="w-10 h-10 bg-gray-50 rounded-lg hover:bg-gray-100">&lt;</button>
           <h2 className="text-xl font-bold text-gray-900">
             {format(currentDate, 'yyyy년 M월', { locale: ko })}
           </h2>
-          <button onClick={nextMonth} className="p-2 bg-gray-50 rounded-lg hover:bg-gray-100">&gt;</button>
+          <button onClick={nextMonth} className="w-10 h-10 bg-gray-50 rounded-lg hover:bg-gray-100">&gt;</button>
         </div>
 
-        <div className="flex items-center justify-end gap-4 mb-2 text-[11px] text-gray-500 font-medium">
+        <div className="flex items-center justify-end gap-4 mb-2 text-xs text-gray-600 font-medium">
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full bg-gray-400 inline-block" /> 기사
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm bg-gray-400 inline-block" /> 책
+            <BookOpen className="w-4 h-4 text-gray-500" strokeWidth={2.5} /> 책
           </span>
         </div>
 
@@ -114,28 +115,29 @@ export function CalendarPage({ posts, books, currentMember, commentCounts, bookC
                 )}
               >
                 {dayTotalPoints > 0 && (
-                  <span className="absolute top-0.5 right-0.5 text-[8px] md:text-[9px] font-bold text-primary-700 bg-primary-100 rounded-full px-1 leading-tight">
+                  <span className="absolute -top-1 -right-0.5 md:top-0.5 md:right-0.5 text-[8px] md:text-[9px] font-bold text-primary-700 bg-primary-100 rounded-full px-1 leading-tight">
                     +{dayTotalPoints}
                   </span>
                 )}
                 <span className="text-sm">{format(day, dateFormat)}</span>
-                <div className="flex flex-wrap gap-[3px] mt-1.5 min-h-[6px] items-center justify-center max-w-[80%]">
+                <div className="flex flex-wrap gap-0.5 md:gap-[3px] mt-1 md:mt-1.5 min-h-[6px] items-center justify-center max-w-full md:max-w-[80%]">
                   {sortedDayPosts.map(post => (
                     <span
                       key={`post-${post.id}`}
                       title={`[기사] ${post.author} +${post.contribution_point ?? 1}`}
-                      className={cn("min-w-[12px] h-[12px] px-[2px] rounded-full text-white text-[7px] font-bold flex items-center justify-center shrink-0 leading-none", getMemberBgClass(post.author))}
+                      className={cn("w-1.5 h-1.5 md:w-auto md:min-w-[12px] md:h-[12px] md:px-[2px] rounded-full text-white text-[7px] font-bold flex items-center justify-center shrink-0 leading-none", getMemberBgClass(post.author))}
                     >
-                      +{post.contribution_point ?? 1}
+                      <span className="hidden md:inline">+{post.contribution_point ?? 1}</span>
                     </span>
                   ))}
                   {sortedDayBooks.map(book => (
                     <span
                       key={`book-${book.id}`}
                       title={`[책] ${book.member} +${book.contribution_point ?? 1}`}
-                      className={cn("min-w-[12px] h-[12px] px-[2px] rounded-sm text-white text-[7px] font-bold flex items-center justify-center shrink-0 leading-none ring-1 ring-white", getMemberBgClass(book.member))}
+                      className={cn("flex items-center gap-px shrink-0 text-[9px] font-bold leading-none", getMemberTextClass(book.member))}
                     >
-                      +{book.contribution_point ?? 1}
+                      <BookOpen className="w-3 h-3 md:w-3.5 md:h-3.5" strokeWidth={2.5} />
+                      <span className="hidden md:inline">+{book.contribution_point ?? 1}</span>
                     </span>
                   ))}
                 </div>
@@ -145,12 +147,12 @@ export function CalendarPage({ posts, books, currentMember, commentCounts, bookC
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
+      <div className="bg-white p-3 sm:p-6 rounded-2xl border border-gray-100 card-shadow">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
           <h3 className="text-lg font-bold text-gray-900">
             {format(selectedDate, 'M월 d일', { locale: ko })} 기록
           </h3>
-          <div className="flex space-x-2">
+          <div className="flex flex-wrap gap-2">
             {(['전체', ...MEMBERS] as const).map(author => (
               <button
                 key={author}
@@ -159,7 +161,8 @@ export function CalendarPage({ posts, books, currentMember, commentCounts, bookC
                   "px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors",
                   selectedAuthor === author
                     ? "bg-gray-900 text-white border-gray-900"
-                    : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+                    : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50",
+                  author !== '전체' && hasLeft(author) && selectedAuthor !== author && "opacity-50"
                 )}
               >
                 {author}

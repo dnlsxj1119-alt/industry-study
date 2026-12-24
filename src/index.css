@@ -52,13 +52,25 @@ body {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   
-  .card-shadow:hover {
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    transform: translateY(-2px);
+  /* 터치 화면에서는 탭한 뒤 hover가 남아 카드가 떠 있게 되므로 마우스에서만 적용 */
+  @media (hover: hover) {
+    .card-shadow:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      transform: translateY(-2px);
+    }
   }
 
+  /* 아이폰 홈 바에 가리지 않도록 하는 하단 여백 */
   .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: calc(0.25rem + env(safe-area-inset-bottom));
+  }
+
+  /* 가로로 넘겨 보는 목록의 스크롤바 숨김 */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   .animate-blob {
@@ -79,6 +91,21 @@ body {
   33% { transform: translate(30px, -50px) scale(1.1); }
   66% { transform: translate(-20px, 20px) scale(0.9); }
   100% { transform: translate(0px, 0px) scale(1); }
+}
+
+/* 모달이 열려 있는 동안 뒤 화면이 같이 스크롤되지 않게 한다 */
+body:has(.modal-overlay) {
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  /* iOS Safari는 16px보다 작은 입력칸에 포커스하면 화면을 확대한다 */
+  input,
+  textarea,
+  select,
+  .ProseMirror {
+    font-size: 16px !important;
+  }
 }
 
 /* 이번 주 할 일 완료 축하 */

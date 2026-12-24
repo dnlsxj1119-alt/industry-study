@@ -32,7 +32,7 @@ export function HomePage({ posts, books = [], currentMember, commentCounts, book
   return (
     <div className="flex flex-col lg:flex-row gap-8">
       <div className="flex-1 min-w-0">
-        <div className="flex items-center space-x-3 mb-6">
+        <div className="flex items-center space-x-3 mb-4 md:mb-6">
           <div className="p-3 bg-primary-100 text-primary-700 rounded-xl">
             <Home className="w-6 h-6" />
           </div>

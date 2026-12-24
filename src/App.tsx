@@ -9,7 +9,7 @@ import { Plus } from 'lucide-react';
 import { api, isSupabaseConfigured } from './lib/supabase';
 import { Post, Category, Member, AppUpdate, Book, Notification, Presentation } from './types';
 import { getWeeklyTaskProgress, getBacklog } from './lib/weeklyTasks';
-import { MEMBERS } from './constants/members';
+import { ACTIVE_MEMBERS } from './constants/members';
 import { TabId } from './components/Sidebar';
 import { NotificationBell } from './components/NotificationBell';
 import { WeeklyCelebration } from './components/Widgets/WeeklyCelebration';
@@ -56,7 +56,7 @@ function App() {
   // Check localStorage for saved member on initial load
   useEffect(() => {
     const savedMember = localStorage.getItem('study_board_member') as Member;
-    if (savedMember && MEMBERS.includes(savedMember)) {
+    if (savedMember && ACTIVE_MEMBERS.includes(savedMember)) {
       setCurrentMember(savedMember);
     }
   }, []);
@@ -307,12 +307,16 @@ function App() {
       todoRemaining={weeklyProgress?.remaining ?? 0}
     >
       {/* Header Actions */}
-      <div className="flex justify-end items-center space-x-3 mb-6 sticky top-0 z-10 pointer-events-none">
+      <div className="flex justify-end items-center space-x-3 sticky top-0 z-30 -mx-4 px-4 py-2 mb-4 bg-gray-50/95 backdrop-blur-sm border-b border-gray-100 md:mx-0 md:p-0 md:mb-6 md:bg-transparent md:backdrop-blur-none md:border-0 md:pointer-events-none">
+        <span className="md:hidden mr-auto text-lg font-bold bg-gradient-to-r from-primary-600 to-indigo-600 bg-clip-text text-transparent">
+          Industry Study
+        </span>
         <NotificationBell currentMember={currentMember} onNotificationClick={handleNotificationClick} />
         {currentTab === '책' ? (
           <button
             onClick={() => { setEditingBook(undefined); setIsBookFormOpen(true); }}
-            className="flex items-center px-5 py-2.5 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-all shadow-sm hover:shadow active:scale-95 pointer-events-auto"
+            aria-label="책 등록하기"
+            className="flex items-center px-3 md:px-5 py-2.5 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-all shadow-sm hover:shadow active:scale-95 pointer-events-auto"
           >
             <Plus className="w-5 h-5 md:mr-2" />
             <span className="hidden md:inline">책 등록하기</span>
@@ -320,7 +324,8 @@ function App() {
         ) : !['발표자료', '지도', '업데이트'].includes(currentTab) && (
           <button
             onClick={() => { setEditingPost(undefined); setNewPostDate(undefined); setIsFormOpen(true); }}
-            className="flex items-center px-5 py-2.5 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-all shadow-sm hover:shadow active:scale-95 pointer-events-auto"
+            aria-label="기사 공유하기"
+            className="flex items-center px-3 md:px-5 py-2.5 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-all shadow-sm hover:shadow active:scale-95 pointer-events-auto"
           >
             <Plus className="w-5 h-5 md:mr-2" />
             <span className="hidden md:inline">기사 공유하기</span>

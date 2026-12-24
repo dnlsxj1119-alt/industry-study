@@ -86,9 +86,10 @@ export function NotificationBell({ currentMember, onNotificationClick }: Notific
   if (!currentMember) return null;
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="md:relative" ref={dropdownRef}>
       <button 
         onClick={() => setIsOpen(!isOpen)}
+        aria-label="알림"
         className={`relative p-2.5 text-gray-600 transition-all pointer-events-auto rounded-xl bg-white border border-gray-200 shadow-sm hover:bg-gray-50 hover:shadow hover:text-gray-900 active:scale-95 ${isOpen ? 'ring-2 ring-primary-100 border-primary-300' : ''}`}
       >
         <Bell className="w-[22px] h-[22px] sm:w-[26px] sm:h-[26px]" strokeWidth={2} />
@@ -100,14 +101,14 @@ export function NotificationBell({ currentMember, onNotificationClick }: Notific
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-3 w-[360px] max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 pointer-events-auto ring-1 ring-black ring-opacity-5">
+        <div className="absolute right-4 top-full mt-2 md:right-0 md:mt-3 w-[360px] max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 pointer-events-auto ring-1 ring-black ring-opacity-5">
           <div className="px-4 py-3.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/80 backdrop-blur-sm">
             <h3 className="font-bold text-gray-900 text-sm tracking-tight">알림</h3>
             {unreadCount > 0 && (
               <span className="text-xs text-primary-600 font-semibold bg-primary-50 px-2 py-0.5 rounded-full">{unreadCount}개 안 읽음</span>
             )}
           </div>
-          <div className="max-h-[420px] overflow-y-auto overscroll-contain">
+          <div className="max-h-[min(420px,60dvh)] overflow-y-auto overscroll-contain">
             {notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 px-4 text-center">
                 <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mb-3">

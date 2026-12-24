@@ -17,7 +17,7 @@ export function HtmlRenderer({ content, className, prefix, suffix }: HtmlRendere
   if (isHtml) {
     return (
       <div 
-        className={cn("prose prose-sm sm:prose-base max-w-none prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline", className)}
+        className={cn("prose prose-sm sm:prose-base max-w-none wrap-anywhere prose-table:block prose-table:overflow-x-auto prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline", className)}
       >
         {prefix}
         <div dangerouslySetInnerHTML={{ __html: content }} />
@@ -27,7 +27,7 @@ export function HtmlRenderer({ content, className, prefix, suffix }: HtmlRendere
   }
 
   return (
-    <div className={cn("whitespace-pre-wrap leading-relaxed", className)}>
+    <div className={cn("whitespace-pre-wrap wrap-anywhere leading-relaxed", className)}>
       {prefix}
       <TextWithLinks text={content} />
       {suffix}

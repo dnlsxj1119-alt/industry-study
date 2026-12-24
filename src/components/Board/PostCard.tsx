@@ -44,7 +44,7 @@ export function PostCard({ post, currentMember, commentCount, isBookmarked, hasC
   return (
     <div 
       onClick={onClick}
-      className={cn("bg-white rounded-2xl p-5 cursor-pointer card-shadow border hover:shadow-md flex flex-col h-full relative overflow-hidden transition-all", getMemberBorderClass(post.author))}
+      className={cn("bg-white rounded-2xl p-4 sm:p-5 cursor-pointer card-shadow border hover:shadow-md flex flex-col h-full relative overflow-hidden transition-all", getMemberBorderClass(post.author))}
     >
       {/* Top Accent Line */}
       <div className={cn("absolute top-0 left-0 right-0 h-1", getMemberColorClasses(post.author).split(' ')[0])} />
@@ -61,7 +61,7 @@ export function PostCard({ post, currentMember, commentCount, isBookmarked, hasC
           {post.author === currentMember && (
             <button
               onClick={(e) => { e.stopPropagation(); onEdit(post); }}
-              className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-md transition-colors"
+              className="p-2 sm:p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-md transition-colors"
               title="게시글 수정"
             >
               <Pencil className="w-4 h-4" />
@@ -69,7 +69,7 @@ export function PostCard({ post, currentMember, commentCount, isBookmarked, hasC
           )}
           <button 
             onClick={(e) => { e.stopPropagation(); onBookmark(e); }}
-            className={cn("p-1.5 rounded-full hover:bg-gray-100 transition-colors", isBookmarked ? "text-primary-600" : "text-gray-400")}
+            className={cn("p-2 sm:p-1.5 rounded-full hover:bg-gray-100 transition-colors", isBookmarked ? "text-primary-600" : "text-gray-400")}
             title={isBookmarked ? "북마크 해제" : "북마크"}
             aria-pressed={isBookmarked}
           >
@@ -105,7 +105,7 @@ export function PostCard({ post, currentMember, commentCount, isBookmarked, hasC
       </div>
 
       <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-100 relative z-10">
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 [&>span]:whitespace-nowrap">
           <div className={cn("w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] border", getMemberColorClasses(post.author))}>
             {post.author[0]}
           </div>
@@ -116,7 +116,7 @@ export function PostCard({ post, currentMember, commentCount, isBookmarked, hasC
           <span className="text-xs text-gray-400 font-medium" title={`작성일: ${new Date(post.created_at).toLocaleString()}`}>{timeAgo}</span>
         </div>
         
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 shrink-0 ml-2">
           <div className="flex items-center text-gray-500">
             <MessageCircle className="w-4 h-4 mr-1" />
             <span className="text-xs font-medium">{commentCount}</span>
@@ -127,7 +127,8 @@ export function PostCard({ post, currentMember, commentCount, isBookmarked, hasC
               target="_blank" 
               rel="noreferrer" 
               onClick={(e) => e.stopPropagation()}
-              className="text-gray-400 hover:text-primary-600 transition-colors"
+              className="p-2 -m-2 text-gray-400 hover:text-primary-600 transition-colors"
+              aria-label="원문 보기"
             >
               <ExternalLink className="w-4 h-4" />
             </a>

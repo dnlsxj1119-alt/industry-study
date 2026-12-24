@@ -1,6 +1,6 @@
 import React from 'react';
 import { Member } from '../types';
-import { MEMBERS } from '../constants/members';
+import { ACTIVE_MEMBERS } from '../constants/members';
 import { getMemberColorClasses, getMemberTextClass } from '../lib/utils';
 import { cn } from '../lib/utils';
 
@@ -9,11 +9,11 @@ interface MemberSelectProps {
 }
 
 export function MemberSelect({ onSelect }: MemberSelectProps) {
-  const members: Member[] = [...MEMBERS];
+  const members: Member[] = ACTIVE_MEMBERS;
 
   return (
-    <div className="fixed inset-0 bg-gray-50 flex items-center justify-center p-4 z-[100]">
-      <div className="glass-panel p-8 md:p-12 rounded-3xl max-w-md w-full text-center card-shadow relative overflow-hidden">
+    <div className="fixed inset-0 bg-gray-50 flex overflow-y-auto p-4 z-[100]">
+      <div className="glass-panel m-auto p-6 md:p-12 rounded-3xl max-w-md w-full text-center card-shadow relative overflow-hidden">
         {/* Decorative background shapes */}
         <div className="absolute top-[-10%] left-[-10%] w-40 h-40 bg-primary-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob"></div>
         <div className="absolute top-[-10%] right-[-10%] w-40 h-40 bg-indigo-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-2000"></div>
@@ -27,7 +27,7 @@ export function MemberSelect({ onSelect }: MemberSelectProps) {
             산업 스터디 보드에 오신 것을 환영합니다.<br/>참여할 멤버를 선택해주세요.
           </p>
 
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             {members.map((member) => (
               <button
                 key={member}

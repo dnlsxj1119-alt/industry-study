@@ -23,7 +23,7 @@ export function WeeklyBacklog({ weeks, onAddArticle, onAddPresentation, onOpenPo
     <div className="-mt-6 mb-8 px-1">
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1 text-xs font-medium text-gray-400 hover:text-gray-600 transition-colors"
+        className="flex items-center gap-1 py-2 -my-2 text-xs font-medium text-gray-400 hover:text-gray-600 transition-colors"
         aria-expanded={open}
       >
         지난 {BACKLOG_WEEKS}주 밀린 일 {total}개
@@ -76,7 +76,7 @@ function BacklogRow({ onClick, children }: { onClick: () => void; children: Reac
     <li>
       <button
         onClick={onClick}
-        className="w-full flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs text-gray-600 hover:bg-gray-100 transition-colors"
+        className="w-full flex items-center gap-2 rounded-md px-1.5 py-2 sm:py-1 text-left text-xs text-gray-600 hover:bg-gray-100 transition-colors"
       >
         {children}
       </button>

@@ -1,4 +1,5 @@
 import type { Post, Presentation, Member } from '../types';
+import { hasLeft } from '../constants/members';
 
 // 멤버 1인당 매주 해야 하는 업로드 개수
 export const WEEKLY_ARTICLE_TARGET = 1;
@@ -115,7 +116,10 @@ function computeWeek(
 
   // 댓글: 지난주에 다른 멤버가 올린 기사마다 댓글 1개씩, 이번 주 토요일까지.
   // (마감 직전에 올라온 기사도 댓글 달 시간이 일주일 생기도록)
-  const othersInWeek = posts.filter(p => p.author !== member && inPrevWeek(p.study_date || p.created_at));
+  // 나간 멤버의 기사에는 댓글을 달지 않아도 된다.
+  const othersInWeek = posts.filter(
+    p => p.author !== member && !hasLeft(p.author) && inPrevWeek(p.study_date || p.created_at)
+  );
   const pendingComments = othersInWeek.filter(p => !(commentedMembers[p.id] || []).includes(member));
 
   const remaining =

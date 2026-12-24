@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import { Sidebar, TabId } from './Sidebar';
 import { MobileNav } from './MobileNav';
 import { Member } from '../types';
@@ -14,6 +14,11 @@ interface LayoutProps {
 }
 
 export function Layout({ children, currentMember, onChangeMember, currentTab, onChangeTab, todoRemaining = 0 }: LayoutProps) {
+  // 모바일은 페이지 전체가 스크롤되므로 탭을 옮기면 맨 위부터 보여준다
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentTab]);
+
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-900 font-sans selection:bg-primary-100 selection:text-primary-900">
       <Sidebar 
@@ -24,8 +29,8 @@ export function Layout({ children, currentMember, onChangeMember, currentTab, on
         todoRemaining={todoRemaining}
       />
       
-      <main className="flex-1 flex flex-col md:flex-row pb-20 md:pb-0 overflow-hidden">
-        <div className="flex-1 overflow-y-auto h-screen p-4 md:p-8">
+      <main className="flex-1 min-w-0 flex flex-col md:flex-row pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0 md:overflow-hidden">
+        <div className="flex-1 md:overflow-y-auto md:h-screen px-4 pb-4 md:p-8">
           <div className="max-w-6xl mx-auto w-full">
             {children}
           </div>
@@ -36,6 +41,7 @@ export function Layout({ children, currentMember, onChangeMember, currentTab, on
         currentTab={currentTab}
         onChangeTab={onChangeTab}
         currentMember={currentMember}
+        onChangeMember={onChangeMember}
         todoRemaining={todoRemaining}
       />
     </div>

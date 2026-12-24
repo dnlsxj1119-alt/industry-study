@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Book, BookStatus, Member } from '../types';
-import { MEMBERS } from '../constants/members';
+import { MEMBERS, hasLeft } from '../constants/members';
 import { BookCard } from '../components/Book/BookCard';
 import { cn } from '../lib/utils';
 
@@ -36,7 +36,8 @@ export function BookPage({ books, currentMember, commentCounts = {}, onBookClick
                 "px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors",
                 selectedMember === member
                   ? "bg-gray-900 text-white border-gray-900"
-                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50",
+                member !== '전체' && hasLeft(member) && selectedMember !== member && "opacity-50"
               )}
             >
               {member}
