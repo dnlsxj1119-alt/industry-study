@@ -90,7 +90,7 @@ export function WeeklyCelebration({ member, progress }: WeeklyCelebrationProps) 
           </li>
           <li className="flex justify-between">
             <span className="text-gray-600">✅ 발표자료</span>
-            <span className="font-bold text-gray-900">{presentations.done} / {presentations.target}</span>
+            <span className="font-bold text-gray-900">{presentations.target === 0 ? '쉬는 주' : `${presentations.done} / ${presentations.target}`}</span>
           </li>
           {comments.target > 0 && (
             <li className="flex justify-between">

@@ -5,6 +5,9 @@ import { hasLeft } from '../constants/members';
 export const WEEKLY_ARTICLE_TARGET = 1;
 export const WEEKLY_PRESENTATION_TARGET = 1;
 
+/** 발표를 쉬어가는 주의 월요일(yyyy-MM-dd). 모든 멤버의 발표자료 할 일이 완료로 처리되고, 밀린 일에도 남지 않는다 */
+const PRESENTATION_REST_WEEKS = ['2026-12-21'];
+
 // 밀린 일로 보여줄 지난 주 수 (이보다 오래된 건 조용히 사라진다)
 export const BACKLOG_WEEKS = 2;
 
@@ -68,6 +71,7 @@ function berlinEndOfDay(day: Day): Date {
 
 interface WeekTasks {
   articles: { done: number; target: number };
+  /** target이 0이면 발표를 쉬어가는 주 */
   presentations: { done: number; target: number };
   /** 그 전 주에 다른 멤버가 올린 기사 중 내가 댓글을 단 것 (댓글은 한 주 늦게 마감) */
   comments: { done: number; target: number; pending: Post[] };
@@ -122,14 +126,16 @@ function computeWeek(
   );
   const pendingComments = othersInWeek.filter(p => !(commentedMembers[p.id] || []).includes(member));
 
+  const presentationTarget = PRESENTATION_REST_WEEKS.includes(weekStart) ? 0 : WEEKLY_PRESENTATION_TARGET;
+
   const remaining =
     Math.max(0, WEEKLY_ARTICLE_TARGET - articleCount) +
-    Math.max(0, WEEKLY_PRESENTATION_TARGET - presentationCount) +
+    Math.max(0, presentationTarget - presentationCount) +
     pendingComments.length;
 
   return {
     articles: { done: articleCount, target: WEEKLY_ARTICLE_TARGET },
-    presentations: { done: presentationCount, target: WEEKLY_PRESENTATION_TARGET },
+    presentations: { done: presentationCount, target: presentationTarget },
     comments: {
       done: othersInWeek.length - pendingComments.length,
       target: othersInWeek.length,

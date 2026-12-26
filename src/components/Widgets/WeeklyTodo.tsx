@@ -63,7 +63,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
         <p className="text-sm font-bold text-emerald-800">
           🎉 축하합니다! 이번 주 할 일을 모두 끝냈어요.
           <span className="block sm:inline sm:ml-2 font-medium text-emerald-700">
-            기사 {articles.done}/{articles.target} · 발표자료 {presentations.done}/{presentations.target}
+            기사 {articles.done}/{articles.target} · 발표자료 {presentations.target === 0 ? '쉬는 주' : `${presentations.done}/${presentations.target}`}
             {!noArticlesToComment && ` · 댓글 ${comments.done}/${comments.target}`}
           </span>
         </p>
@@ -112,7 +112,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
                 <TaskLabel label={item.label} done={done} />
                 <div className="flex items-center gap-2">
                   <span className={cn('text-sm font-bold whitespace-nowrap', done ? 'text-emerald-600' : 'text-gray-700')}>
-                    {item.done} / {item.target}
+                    {item.target === 0 ? '쉬는 주' : `${item.done} / ${item.target}`}
                   </span>
                   {!done && (
                     <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-primary-600 transition-colors" />
