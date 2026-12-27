@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
 import { Network, Loader2, ExternalLink, X } from 'lucide-react';
 import { Post, Presentation, Member } from '../types';
+import { isVisionBoard } from '../lib/visionBoard';
 import { api } from '../lib/supabase';
 import { embedItems, cosine } from '../lib/embeddings';
 import { cn, getMemberColorClasses } from '../lib/utils';
@@ -136,7 +137,7 @@ export function MapPage({ posts, onPostClick, onGoToPresentations }: MapPageProp
 
   useEffect(() => {
     api.getPresentations()
-      .then(setPresentations)
+      .then(all => setPresentations(all.filter(p => !isVisionBoard(p))))
       .catch(console.error)
       .finally(() => setPresLoaded(true));
   }, []);

@@ -9,11 +9,12 @@ interface WeeklyBacklogProps {
   weeks: BacklogWeek[];
   onAddArticle: (studyDate: string) => void;
   onAddPresentation: (studyDate: string) => void;
+  onAddVisionBoard: () => void;
   onOpenPost: (post: Post) => void;
 }
 
 /** 지난 몇 주 동안 못 한 일. 기본은 접혀 있고, 눌러야 펼쳐진다. */
-export function WeeklyBacklog({ weeks, onAddArticle, onAddPresentation, onOpenPost }: WeeklyBacklogProps) {
+export function WeeklyBacklog({ weeks, onAddArticle, onAddPresentation, onAddVisionBoard, onOpenPost }: WeeklyBacklogProps) {
   const [open, setOpen] = useState(false);
   const total = weeks.reduce((sum, w) => sum + w.remaining, 0);
 
@@ -50,6 +51,13 @@ export function WeeklyBacklog({ weeks, onAddArticle, onAddPresentation, onOpenPo
                     <Circle className="w-3.5 h-3.5 text-gray-300 shrink-0" />
                     <span className="flex-1">발표자료 올리기</span>
                     <span className="text-gray-400">{week.presentations.done} / {week.presentations.target}</span>
+                  </BacklogRow>
+                )}
+                {week.visionBoard.done < week.visionBoard.target && (
+                  <BacklogRow onClick={onAddVisionBoard}>
+                    <Circle className="w-3.5 h-3.5 text-gray-300 shrink-0" />
+                    <span className="flex-1">비전보드 올리기</span>
+                    <span className="text-gray-400">{week.visionBoard.done} / {week.visionBoard.target}</span>
                   </BacklogRow>
                 )}
                 {week.comments.pending.map(post => (

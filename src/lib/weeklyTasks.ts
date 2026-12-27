@@ -1,5 +1,6 @@
 import type { Post, Presentation, Member } from '../types';
 import { hasLeft } from '../constants/members';
+import { VISION_BOARD_WEEK, findVisionBoard, isVisionBoard } from './visionBoard';
 
 // 멤버 1인당 매주 해야 하는 업로드 개수
 export const WEEKLY_ARTICLE_TARGET = 1;
@@ -73,9 +74,11 @@ interface WeekTasks {
   articles: { done: number; target: number };
   /** target이 0이면 발표를 쉬어가는 주 */
   presentations: { done: number; target: number };
+  /** 비전보드: 정해진 한 주에만 target이 1이고, 다른 주에는 0 */
+  visionBoard: { done: number; target: number };
   /** 그 전 주에 다른 멤버가 올린 기사 중 내가 댓글을 단 것 (댓글은 한 주 늦게 마감) */
   comments: { done: number; target: number; pending: Post[] };
-  /** 아직 남은 할 일 개수 (기사 + 발표자료 + 댓글) */
+  /** 아직 남은 할 일 개수 (기사 + 발표자료 + 비전보드 + 댓글) */
   remaining: number;
   /** 그 주 월요일 날짜 (yyyy-MM-dd). 주 단위 기록용 */
   weekKey: string;
@@ -115,8 +118,14 @@ function computeWeek(
   // 발표자료: 기사와 같이 발표 날짜 기준 (없으면 올린 시각).
   // 지난주 날짜로 늦게 올린 자료가 이번 주 할 일까지 채우지 않도록, 한 자료는 한 주에만 센다.
   const presentationCount = presentations.filter(
-    p => p.author === member && inWeek(p.study_date || p.created_at)
+    p => p.author === member && !isVisionBoard(p) && inWeek(p.study_date || p.created_at)
   ).length;
+
+  // 비전보드: 1년에 한 번이라 언제 올렸든 올리기만 했으면 완료
+  const visionBoard = {
+    done: findVisionBoard(presentations, member) ? 1 : 0,
+    target: weekStart === VISION_BOARD_WEEK ? 1 : 0,
+  };
 
   // 댓글: 지난주에 다른 멤버가 올린 기사마다 댓글 1개씩, 이번 주 토요일까지.
   // (마감 직전에 올라온 기사도 댓글 달 시간이 일주일 생기도록)
@@ -131,11 +140,13 @@ function computeWeek(
   const remaining =
     Math.max(0, WEEKLY_ARTICLE_TARGET - articleCount) +
     Math.max(0, presentationTarget - presentationCount) +
+    Math.max(0, visionBoard.target - visionBoard.done) +
     pendingComments.length;
 
   return {
     articles: { done: articleCount, target: WEEKLY_ARTICLE_TARGET },
     presentations: { done: presentationCount, target: presentationTarget },
+    visionBoard,
     comments: {
       done: othersInWeek.length - pendingComments.length,
       target: othersInWeek.length,

@@ -8,11 +8,12 @@ interface WeeklyTodoProps {
   progress: WeeklyTaskProgress;
   onAddArticle: () => void;
   onAddPresentation: () => void;
+  onAddVisionBoard: () => void;
   onOpenPost: (post: Post) => void;
 }
 
-export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPost }: WeeklyTodoProps) {
-  const { articles, presentations, comments, remaining, daysLeft, deadline } = progress;
+export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onAddVisionBoard, onOpenPost }: WeeklyTodoProps) {
+  const { articles, presentations, visionBoard, comments, remaining, daysLeft, deadline } = progress;
   const allDone = remaining === 0;
 
   // 안내 마감은 토요일. 일요일(daysLeft < 0)에도 이번 주로 세지만, 그건 따로 알리지 않는다
@@ -54,6 +55,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
   const items = [
     { label: '기사 올리기', ...articles, onClick: onAddArticle },
     { label: '발표자료 올리기', ...presentations, onClick: onAddPresentation },
+    ...(visionBoard.target > 0 ? [{ label: '비전보드 올리기', ...visionBoard, onClick: onAddVisionBoard }] : []),
   ];
 
   if (allDone) {
@@ -64,6 +66,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onOpenPo
           🎉 축하합니다! 이번 주 할 일을 모두 끝냈어요.
           <span className="block sm:inline sm:ml-2 font-medium text-emerald-700">
             기사 {articles.done}/{articles.target} · 발표자료 {presentations.target === 0 ? '쉬는 주' : `${presentations.done}/${presentations.target}`}
+            {visionBoard.target > 0 && ` · 비전보드 ${visionBoard.done}/${visionBoard.target}`}
             {!noArticlesToComment && ` · 댓글 ${comments.done}/${comments.target}`}
           </span>
         </p>

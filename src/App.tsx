@@ -47,6 +47,7 @@ function App() {
   const [categories, setCategories] = useState<string[]>(['반도체', 'AI', '자동차', '배터리', '전력/에너지', '경제/시장']);
   const [isLoading, setIsLoading] = useState(false);
   const [presentations, setPresentations] = useState<Presentation[]>([]);
+  const [presentationsLoaded, setPresentationsLoaded] = useState(false);
   // 홈의 할 일에서 발표자료 작성 창을 열 때 (date: 밀린 주의 발표 예정일)
   const [openPresentationForm, setOpenPresentationForm] = useState<{ date?: string } | null>(null);
   // 밀린 일에서 기사를 늦게 올릴 때 미리 채울 스터디 날짜
@@ -76,6 +77,7 @@ function App() {
       setBooks(fetchedBooks);
 
       setPresentations(await api.getPresentations());
+      setPresentationsLoaded(true);
 
       // Load comment counts and commented members
       const counts: Record<string, number> = {};
@@ -204,6 +206,7 @@ function App() {
             {...commonProps}
             onGoToUpdates={() => setCurrentTab('업데이트')}
             onTagClick={handleTagClick}
+            presentations={presentationsLoaded ? presentations : undefined}
             weeklyProgress={weeklyProgress}
             backlog={backlog}
             onAddArticle={(date) => { setEditingPost(undefined); setNewPostDate(date); setIsFormOpen(true); }}

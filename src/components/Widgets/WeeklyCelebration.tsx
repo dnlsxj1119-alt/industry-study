@@ -63,7 +63,7 @@ export function WeeklyCelebration({ member, progress }: WeeklyCelebrationProps) 
 
   if (!open || !progress) return null;
 
-  const { articles, presentations, comments } = progress;
+  const { articles, presentations, visionBoard, comments } = progress;
 
   return (
     <div
@@ -92,6 +92,12 @@ export function WeeklyCelebration({ member, progress }: WeeklyCelebrationProps) 
             <span className="text-gray-600">✅ 발표자료</span>
             <span className="font-bold text-gray-900">{presentations.target === 0 ? '쉬는 주' : `${presentations.done} / ${presentations.target}`}</span>
           </li>
+          {visionBoard.target > 0 && (
+            <li className="flex justify-between">
+              <span className="text-gray-600">✅ 비전보드</span>
+              <span className="font-bold text-gray-900">{visionBoard.done} / {visionBoard.target}</span>
+            </li>
+          )}
           {comments.target > 0 && (
             <li className="flex justify-between">
               <span className="text-gray-600">✅ 댓글</span>
