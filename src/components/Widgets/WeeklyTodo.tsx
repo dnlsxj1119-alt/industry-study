@@ -1,4 +1,5 @@
 import React from 'react';
+import { format } from 'date-fns';
 import { CheckCircle2, Circle, ChevronRight, ListTodo, MessageCircle } from 'lucide-react';
 import { cn, getMemberTextClass } from '../../lib/utils';
 import { DEADLINE_TIME_ZONE, type WeeklyTaskProgress } from '../../lib/weeklyTasks';
@@ -13,8 +14,9 @@ interface WeeklyTodoProps {
 }
 
 export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onAddVisionBoard, onOpenPost }: WeeklyTodoProps) {
-  const { articles, presentations, visionBoard, comments, remaining, daysLeft, deadline } = progress;
+  const { articles, presentations, visionBoard, comments, remaining, daysLeft, deadline, weekStart, weekEnd } = progress;
   const allDone = remaining === 0;
+  const weekRange = `${format(weekStart, 'M/d')} – ${format(weekEnd, 'M/d')}`;
 
   // 안내 마감은 토요일. 일요일(daysLeft < 0)에도 이번 주로 세지만, 그건 따로 알리지 않는다
   const isGraceDay = daysLeft < 0;
@@ -63,7 +65,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onAddVis
       <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 mb-8">
         <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
         <p className="text-sm font-bold text-emerald-800">
-          🎉 축하합니다! 이번 주 할 일을 모두 끝냈어요.
+          🎉 축하합니다! 이번 주({weekRange}) 할 일을 모두 끝냈어요.
           <span className="block sm:inline sm:ml-2 font-medium text-emerald-700">
             기사 {articles.done}/{articles.target} · 발표자료 {presentations.target === 0 ? '쉬는 주' : `${presentations.done}/${presentations.target}`}
             {visionBoard.target > 0 && ` · 비전보드 ${visionBoard.done}/${visionBoard.target}`}
@@ -77,9 +79,10 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onAddVis
   return (
     <div className="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-gray-100 mb-8">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div className="flex items-center gap-2 whitespace-nowrap">
+        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap">
           <ListTodo className="w-5 h-5 text-primary-600" />
           <h3 className="text-base font-bold text-gray-900">이번 주 내 할 일</h3>
+          <span className="text-xs font-medium text-gray-500">{weekRange}</span>
           <span className="text-xs font-bold text-white bg-red-500 rounded-full px-2 py-0.5">
             {remaining}개 남음
           </span>

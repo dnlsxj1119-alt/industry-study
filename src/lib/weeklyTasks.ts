@@ -85,6 +85,9 @@ interface WeekTasks {
 }
 
 export interface WeeklyTaskProgress extends WeekTasks {
+  /** 이번 주 월요일과 일요일 (독일 날짜 기준, 화면 표시용) */
+  weekStart: Date;
+  weekEnd: Date;
   /** 안내 마감(토요일)까지 남은 일수, 독일 날짜 기준. 0 = 오늘 마감, -1 = 일요일(마감 지났지만 오늘까지 반영) */
   daysLeft: number;
   /** 안내 마감 시각: 독일 시간 토요일 23:59 */
@@ -169,6 +172,8 @@ export function getWeeklyTaskProgress(
   const saturday = addDaysTo(weekStart, 5);
   return {
     ...computeWeek(member, posts, presentations, commentedMembers, weekStart),
+    weekStart: dayToLocalDate(weekStart),
+    weekEnd: dayToLocalDate(addDaysTo(weekStart, 6)),
     daysLeft: Math.round((dayToUtc(saturday).getTime() - dayToUtc(today).getTime()) / 86_400_000),
     deadline: berlinEndOfDay(saturday),
     countsUntil: berlinEndOfDay(addDaysTo(weekStart, 6)),
