@@ -3,6 +3,7 @@ import { Home, LayoutDashboard, Bookmark as BookmarkIcon, Users, Calendar as Cal
 import { cn, getMemberColorClasses, getMemberTextClass } from '../lib/utils';
 import { Member } from '../types';
 import { api } from '../lib/supabase';
+import { InstallAppButton } from './InstallAppButton';
 import { differenceInDays } from 'date-fns';
 
 export type TabId = '홈' | '보드' | '책' | '달력' | '북마크' | '멤버' | '발표자료' | '지도' | '업데이트';
@@ -132,6 +133,7 @@ export function Sidebar({ currentMember, onChangeMember, currentTab, onChangeTab
 
       <div className="p-4 border-t border-gray-100 flex flex-col gap-2">
         {secondaryItems.map(renderMenuItem)}
+        <InstallAppButton collapsed={collapsed} />
         <button
           onClick={() => {
             onChangeTab('업데이트');

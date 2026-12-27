@@ -3,6 +3,7 @@ import { Home, LayoutDashboard, Calendar as CalendarIcon, Users, Mic, Sparkles, 
 import { cn, getMemberColorClasses, getMemberTextClass } from '../lib/utils';
 import { TabId } from './Sidebar';
 import { api } from '../lib/supabase';
+import { InstallAppButton } from './InstallAppButton';
 import { differenceInDays } from 'date-fns';
 
 interface MobileNavProps {
@@ -120,6 +121,8 @@ export function MobileNav({ currentTab, onChangeTab, currentMember, onChangeMemb
                 </button>
               ))}
             </div>
+
+            <InstallAppButton className="mb-4" />
 
             <div className="flex items-center justify-between pt-3 border-t border-gray-100">
               <div className="flex items-center">
