@@ -137,7 +137,7 @@ export function WeeklyTodo({ progress, onAddArticle, onAddPresentation, onAddVis
           )}
         >
           <div className="flex items-center justify-between">
-            <TaskLabel label="지난주 기사에 댓글 달기" done={commentsDone} />
+            <TaskLabel label={`${comments.weeksAgo === 2 ? '지지난주' : '지난주'} 기사에 댓글 달기`} done={commentsDone} />
             <span
               className={cn(
                 'text-sm font-bold whitespace-nowrap',

@@ -9,6 +9,12 @@ export const WEEKLY_PRESENTATION_TARGET = 1;
 /** 발표를 쉬어가는 주의 월요일(yyyy-MM-dd). 모든 멤버의 발표자료 할 일이 완료로 처리되고, 밀린 일에도 남지 않는다 */
 const PRESENTATION_REST_WEEKS = ['2026-12-21'];
 
+/**
+ * 댓글 대상을 예외로 정하는 주 (월요일 → 몇 주 전 기사에 댓글을 다는지, 0이면 댓글 할 일 없음). 나머지 주는 1(지난주).
+ * 12/21 주를 쉬어서, 그 주에 달 댓글(12/14 주 기사)을 12/28 주로 미뤘다. 밀린 일에도 겹쳐 나오지 않게 12/21 주는 0으로 둔다.
+ */
+const COMMENT_WEEKS_AGO: Record<string, number> = { '2026-12-21': 0, '2026-12-28': 2 };
+
 // 밀린 일로 보여줄 지난 주 수 (이보다 오래된 건 조용히 사라진다)
 export const BACKLOG_WEEKS = 2;
 
@@ -77,7 +83,7 @@ interface WeekTasks {
   /** 비전보드: 정해진 한 주에만 target이 1이고, 다른 주에는 0 */
   visionBoard: { done: number; target: number };
   /** 그 전 주에 다른 멤버가 올린 기사 중 내가 댓글을 단 것 (댓글은 한 주 늦게 마감) */
-  comments: { done: number; target: number; pending: Post[] };
+  comments: { done: number; target: number; pending: Post[]; /** 몇 주 전 기사가 대상인지 (보통 1) */ weeksAgo: number };
   /** 아직 남은 할 일 개수 (기사 + 발표자료 + 비전보드 + 댓글) */
   remaining: number;
   /** 그 주 월요일 날짜 (yyyy-MM-dd). 주 단위 기록용 */
@@ -111,9 +117,10 @@ function computeWeek(
   weekStart: Day
 ): WeekTasks {
   const inWeek = (date: string | undefined) => (date ? weekStartOf(toBerlinDay(date)) === weekStart : false);
-  const prevWeekStart = addDaysTo(weekStart, -7);
-  const inPrevWeek = (date: string | undefined) =>
-    date ? weekStartOf(toBerlinDay(date)) === prevWeekStart : false;
+  const commentWeeksAgo = COMMENT_WEEKS_AGO[weekStart] ?? 1;
+  const commentWeekStart = addDaysTo(weekStart, -7 * commentWeeksAgo);
+  const inCommentWeek = (date: string | undefined) =>
+    commentWeeksAgo > 0 && date ? weekStartOf(toBerlinDay(date)) === commentWeekStart : false;
 
   // 기사: 스터디 날짜 기준 (없으면 올린 시각)
   const articleCount = posts.filter(p => p.author === member && inWeek(p.study_date || p.created_at)).length;
@@ -134,7 +141,7 @@ function computeWeek(
   // (마감 직전에 올라온 기사도 댓글 달 시간이 일주일 생기도록)
   // 나간 멤버의 기사에는 댓글을 달지 않아도 된다.
   const othersInWeek = posts.filter(
-    p => p.author !== member && !hasLeft(p.author) && inPrevWeek(p.study_date || p.created_at)
+    p => p.author !== member && !hasLeft(p.author) && inCommentWeek(p.study_date || p.created_at)
   );
   const pendingComments = othersInWeek.filter(p => !(commentedMembers[p.id] || []).includes(member));
 
@@ -154,6 +161,7 @@ function computeWeek(
       done: othersInWeek.length - pendingComments.length,
       target: othersInWeek.length,
       pending: pendingComments,
+      weeksAgo: commentWeeksAgo,
     },
     remaining,
     weekKey: weekStart,
