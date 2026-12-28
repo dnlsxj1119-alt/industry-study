@@ -4,7 +4,7 @@ import { ImagePlus, Pencil, Sparkles, X } from 'lucide-react';
 import type { Member, Presentation } from '../../types';
 import { ACTIVE_MEMBERS } from '../../constants/members';
 import { cn, getMemberColorClasses, getMemberTextClass } from '../../lib/utils';
-import { VISION_BOARD_YEAR, findVisionBoard, getVisionGoal, getVisionImage } from '../../lib/visionBoard';
+import { VISION_BOARD_YEAR, findVisionBoard, getVisionGoals, getVisionImage } from '../../lib/visionBoard';
 
 interface VisionBoardCardProps {
   presentations: Presentation[];
@@ -23,7 +23,7 @@ export function VisionBoardCard({ presentations, currentMember, variant, onEdit,
 
   const boards = ACTIVE_MEMBERS.map(member => {
     const board = findVisionBoard(presentations, member);
-    return { member, image: getVisionImage(board), goal: getVisionGoal(board) };
+    return { member, image: getVisionImage(board), goals: getVisionGoals(board) };
   });
   const hasMine = boards.some(b => b.member === currentMember && b.image);
   const zoomedBoard = boards.find(b => b.member === zoomed);
@@ -61,12 +61,21 @@ export function VisionBoardCard({ presentations, currentMember, variant, onEdit,
     );
   };
 
-  const renderText = ({ member, image, goal }: (typeof boards)[number]) => (
+  const renderText = ({ member, image, goals }: (typeof boards)[number]) => (
     <>
       <span className={cn('text-sm font-bold mr-1.5', getMemberTextClass(member))}>{member}</span>
-      <span className={cn('text-sm wrap-anywhere', image ? 'text-gray-700' : 'text-gray-400')}>
-        {image ? goal : member === currentMember ? '올해 이루고 싶은 것을 올려보세요.' : '아직 올리지 않았어요.'}
-      </span>
+      {image ? (
+        <GoalList
+          goals={goals}
+          className={cn('mt-1 text-gray-700', variant === 'wide' ? 'space-y-1 text-sm' : 'space-y-0.5 text-xs')}
+          // 휴대폰 카드는 좁아서 한 줄씩만 보여주고, 전체는 크게 보기에서 읽는다
+          goalClassName={variant === 'wide' ? 'wrap-anywhere' : 'truncate'}
+        />
+      ) : (
+        <span className="text-sm text-gray-400">
+          {member === currentMember ? '올해 이루고 싶은 것을 올려보세요.' : '아직 올리지 않았어요.'}
+        </span>
+      )}
     </>
   );
 
@@ -95,7 +104,7 @@ export function VisionBoardCard({ presentations, currentMember, variant, onEdit,
       {variant === 'wide' ? (
         <>
           {renderImage(current, 'w-full h-44')}
-          <p className="mt-2.5">{renderText(current)}</p>
+          <div className="mt-2.5">{renderText(current)}</div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {boards.map(({ member, image }) => (
               <button
@@ -125,7 +134,7 @@ export function VisionBoardCard({ presentations, currentMember, variant, onEdit,
             {mineFirst.map(board => (
               <div key={board.member} className="w-full shrink-0 snap-center flex items-center gap-3">
                 {renderImage(board, 'w-28 h-20 shrink-0')}
-                <p className="flex-1 min-w-0 line-clamp-3">{renderText(board)}</p>
+                <div className="flex-1 min-w-0">{renderText(board)}</div>
               </div>
             ))}
           </div>
@@ -136,7 +145,7 @@ export function VisionBoardCard({ presentations, currentMember, variant, onEdit,
       {zoomedBoard?.image && (
         <VisionBoardViewer
           member={zoomedBoard.member}
-          goal={zoomedBoard.goal}
+          goals={zoomedBoard.goals}
           url={zoomedBoard.image.url}
           onClose={() => setZoomed(null)}
         />
@@ -145,7 +154,20 @@ export function VisionBoardCard({ presentations, currentMember, variant, onEdit,
   );
 }
 
-function VisionBoardViewer({ member, goal, url, onClose }: { member: Member; goal: string; url: string; onClose: () => void }) {
+function GoalList({ goals, className, goalClassName }: { goals: string[]; className?: string; goalClassName?: string }) {
+  return (
+    <ol className={className}>
+      {goals.map((goal, i) => (
+        <li key={i} className="flex gap-1.5">
+          <span className="font-bold opacity-60">{i + 1}</span>
+          <span className={cn('min-w-0', goalClassName)}>{goal}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function VisionBoardViewer({ member, goals, url, onClose }: { member: Member; goals: string[]; url: string; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -156,10 +178,10 @@ function VisionBoardViewer({ member, goal, url, onClose }: { member: Member; goa
   return createPortal(
     <div className="modal-overlay fixed inset-0 z-50 flex flex-col bg-black/95 p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={`${member}의 비전보드`}>
       <div className="flex items-start justify-between gap-4 pb-3 text-white">
-        <p className="text-sm">
-          <span className="font-bold mr-2">{member}</span>
-          {goal}
-        </p>
+        <div className="min-w-0 text-sm">
+          <p className="font-bold">{member}</p>
+          <GoalList goals={goals} className="mt-1 space-y-0.5" goalClassName="wrap-anywhere" />
+        </div>
         <button onClick={onClose} aria-label="닫기" className="p-2 -m-2 text-white/80 hover:text-white">
           <X className="w-6 h-6" />
         </button>

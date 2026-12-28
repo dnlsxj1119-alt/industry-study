@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ImagePlus, X } from 'lucide-react';
+import { ImagePlus, Plus, X } from 'lucide-react';
 import type { Member, Presentation } from '../../types';
 import { api } from '../../lib/supabase';
 import { toBerlinDay } from '../../lib/weeklyTasks';
-import { VISION_BOARD_TAG, VISION_BOARD_YEAR, getVisionGoal, getVisionImage, goalToHtml } from '../../lib/visionBoard';
+import { VISION_BOARD_TAG, VISION_BOARD_YEAR, VISION_GOALS_MAX, VISION_GOALS_MIN, getVisionGoals, getVisionImage, goalsToHtml } from '../../lib/visionBoard';
 
 interface VisionBoardFormModalProps {
   currentMember: Member;
@@ -13,9 +13,13 @@ interface VisionBoardFormModalProps {
   onClose: () => void;
 }
 
-/** 이미지 한 장과 한 줄 목표만 받는 비전보드 작성 창 */
+/** 이미지 한 장과 목표 3~5개를 받는 비전보드 작성 창 */
 export function VisionBoardFormModal({ currentMember, board, onClose }: VisionBoardFormModalProps) {
-  const [goal, setGoal] = useState(() => getVisionGoal(board));
+  // 최소 개수만큼 빈 칸을 채워서 시작한다
+  const [goals, setGoals] = useState(() => {
+    const saved = getVisionGoals(board);
+    return [...saved, ...Array<string>(Math.max(0, VISION_GOALS_MIN - saved.length)).fill('')];
+  });
   const [file, setFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -53,14 +57,15 @@ export function VisionBoardFormModal({ currentMember, board, onClose }: VisionBo
     e.preventDefault();
     if (isSubmitting) return;
     if (!file && !savedImage) return setError('비전보드 이미지를 선택해주세요.');
-    if (!goal.trim()) return setError('한 줄 목표를 적어주세요.');
+    const filledGoals = goals.map(g => g.trim()).filter(Boolean);
+    if (filledGoals.length < VISION_GOALS_MIN) return setError(`목표를 ${VISION_GOALS_MIN}개 이상 적어주세요.`);
 
     setIsSubmitting(true);
     try {
       const attachments = file
         ? [{ name: file.name, url: await api.uploadPresentationFile(file), size: file.size, type: file.type }]
         : board?.attachments;
-      const content = goalToHtml(goal.trim());
+      const content = goalsToHtml(filledGoals);
       if (board) {
         await api.updatePresentation(board.id, { content, attachments });
       } else {
@@ -132,16 +137,33 @@ export function VisionBoardFormModal({ currentMember, board, onClose }: VisionBo
           </label>
 
           <div>
-            <label htmlFor="vision-goal" className="block text-sm font-bold text-gray-700 mb-2">한 줄 목표</label>
-            <input
-              id="vision-goal"
-              type="text"
-              maxLength={60}
-              value={goal}
-              onChange={e => { setGoal(e.target.value); setError(''); }}
-              className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"
-              placeholder="예: 매주 한 걸음씩 꾸준히"
-            />
+            <p className="text-sm font-bold text-gray-700 mb-2">
+              목표 <span className="font-normal text-gray-400">{VISION_GOALS_MIN}~{VISION_GOALS_MAX}개</span>
+            </p>
+            <div className="space-y-2">
+              {goals.map((goal, i) => (
+                <input
+                  key={i}
+                  type="text"
+                  maxLength={60}
+                  value={goal}
+                  onChange={e => { setGoals(goals.map((g, j) => (j === i ? e.target.value : g))); setError(''); }}
+                  aria-label={`목표 ${i + 1}`}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"
+                  placeholder={i === 0 ? '예: 매주 한 걸음씩 꾸준히' : `목표 ${i + 1}`}
+                />
+              ))}
+            </div>
+            {goals.length < VISION_GOALS_MAX && (
+              <button
+                type="button"
+                onClick={() => setGoals([...goals, ''])}
+                className="mt-2 flex items-center gap-1 py-1 text-sm font-medium text-primary-600 hover:text-primary-700"
+              >
+                <Plus className="w-4 h-4" />
+                목표 추가
+              </button>
+            )}
           </div>
 
           <p aria-live="polite" className="text-sm text-red-600 empty:hidden">{error}</p>
